@@ -1,0 +1,1287 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Intake Simulator - Training</title>
+<meta name="claude:search" content="A step-by-step practice call for a new Intake Agent. The trainee answers a made-up caller, fills in the Virtual Intake Form one question at a time beside a script, routes the call by warm transfer, a booking, a taken message or a kind closeout, and checks the HubSpot contact afterward. One caller's ex posted private photos of her and says he'll post more. Another's home address was posted online, which rates Low. A third won't give an email, has no link to what worries him, and may turn hostile. Calls that aren't a new matter (current clients, a court, building and sales calls) are sent to the right person or taken as an emailed message. Looks like a workbook; also called a call simulator.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f5f7f7; --surface:#ffffff; --fg:#14232a; --muted:#56666d; --line:#d7e0e2;
+  --teal:#11808e; --teal-soft:#dff1f3; --lav:#5b4fb3; --lav-soft:#ece9fb;
+  --orange:#c9601a; --orange-soft:#fbeadf; --grey-soft:#e9ecee; --green:#2f6b45; --green-soft:#e2f0e6;
+  --flag:#a6460f;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1719; --surface:#172225; --fg:#e4ecee; --muted:#9aabb0; --line:#2a3a3e;
+  --teal:#5cc4d0; --teal-soft:#183539; --lav:#a99ef0; --lav-soft:#26223f;
+  --orange:#f0965a; --orange-soft:#3a2617; --grey-soft:#222e31; --green:#7fc79a; --green-soft:#1b3022;
+  --flag:#f2a66b; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0f1719; --surface:#172225; --fg:#e4ecee; --muted:#9aabb0; --line:#2a3a3e;
+  --teal:#5cc4d0; --teal-soft:#183539; --lav:#a99ef0; --lav-soft:#26223f;
+  --orange:#f0965a; --orange-soft:#3a2617; --grey-soft:#222e31; --green:#7fc79a; --green-soft:#1b3022;
+  --flag:#f2a66b; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1120px;margin:0 auto}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:18px 12px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(22px,3vw,30px);margin:0;line-height:1.1;text-wrap:balance}
+.sub{color:var(--muted);font-size:13px;margin-top:4px}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.walk{display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;margin-top:24px}
+@media (max-width:760px){.walk{grid-template-columns:1fr}.rail{order:2}}
+.rail h2,.side-h{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500;margin:0 0 10px}
+.trail{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;counter-reset:s}
+.trail li button{width:100%;text-align:left;border:0;background:transparent;color:var(--fg);font:inherit;font-size:13.5px;padding:6px 8px;border-radius:6px;cursor:pointer;display:grid;grid-template-columns:22px 1fr;gap:6px;align-items:baseline}
+.trail li button::before{counter-increment:s;content:counter(s);font-family:var(--mono);font-size:11px;color:var(--muted)}
+.trail li button:hover{background:var(--grey-soft)}
+.trail li.cur button{background:var(--teal-soft);font-weight:700}
+.rail-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-size:13px;font-weight:700;padding:7px 12px;border-radius:8px;cursor:pointer}
+.btn:hover{border-color:var(--teal)}
+.btn:disabled{opacity:.45;cursor:default}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px;min-width:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.chip{font-family:var(--mono);font-size:11px;letter-spacing:.04em;padding:3px 8px;border-radius:99px;background:var(--grey-soft);color:var(--muted)}
+.card h2{font-family:var(--display);font-weight:700;font-size:clamp(22px,2.6vw,28px);line-height:1.15;margin:0 0 8px;text-wrap:balance}
+.summary{font-size:16px;max-width:65ch;margin:0}
+details{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+details+details{margin-top:0}
+summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-family:var(--mono);color:var(--muted);font-size:16px}
+details[open] summary::after{content:"–"}
+details ul{margin:10px 0 4px;padding-left:20px;max-width:65ch}
+details li{margin-bottom:4px}
+.check{list-style:none;padding-left:0}
+.check label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.check input{margin-top:4px;accent-color:var(--teal);width:16px;height:16px;flex:none}
+.next{margin-top:22px}
+.next-h{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.choice{text-align:left;border:1.5px solid var(--teal);background:var(--surface);color:var(--fg);font:inherit;padding:12px 14px;border-radius:10px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.choice:hover{background:var(--teal-soft)}
+.choice b{font-size:15px}
+.choice small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.choice .arr{font-family:var(--mono);color:var(--teal);flex:none}
+.map{margin-top:24px;display:flex;flex-direction:column;gap:22px}
+.stage h3{font-family:var(--display);font-weight:500;font-size:17px;margin:0 0 10px;display:flex;gap:10px;align-items:baseline}
+.stage h3 span{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--flag);flex:none}
+.review{margin-top:24px;display:flex;flex-direction:column;gap:12px;max-width:820px}
+.hs{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden}
+.hs-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.hs-back{font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between}
+.hs-h{font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.hs-h small{font-weight:400;color:var(--muted);font-size:12px}
+.hs-about{max-height:430px;overflow-y:auto;margin:0 -14px;padding:0 14px}
+@media (prefers-reduced-motion:reduce){.hs-about{scroll-behavior:auto}}
+.hs-prop{padding:6px 8px;margin:0 -8px;border-radius:8px;position:relative}
+.hs-prop dt{font-size:12px;color:var(--muted)}
+.hs-prop dd{margin:1px 0 0;font-size:13.5px;word-break:break-word}
+.hs-prop.hl{outline:2px solid var(--orange);background:var(--orange-soft)}
+.hs-prop .tag{position:absolute;right:8px;top:6px;font-family:var(--mono);font-size:9.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--orange)}
+.hs-prop .later{font-family:var(--mono);font-size:10px;color:var(--lav);background:var(--lav-soft);padding:1px 6px;border-radius:4px;margin-left:4px}
+.tchip{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:5px;color:#1d2a2e}
+.hs-tabs{display:flex;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.hs-tabs span{flex:1 0 auto;text-align:center;font-size:12px;padding:8px 8px;border-right:1px solid var(--line);color:var(--muted)}
+.hs-tabs span:last-child{border-right:0}
+.hs-tabs span.on{color:var(--fg);font-weight:700;box-shadow:inset 0 -2px 0 var(--teal)}
+.ag-hsl-q{display:flex;gap:8px;align-items:center;margin:4px 0 10px}
+.ag-hsl-in{flex:1;min-width:0;border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:13px;background:var(--surface);color:var(--fg)}
+.ag-hsl-in.empty{color:var(--muted)}
+.ag-hsl-w{overflow-x:auto;margin-top:10px}
+.ag-hsl table{width:100%;border-collapse:collapse;font-size:12.5px}
+.ag-hsl th,.ag-hsl td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.ag-hsl th{color:var(--muted);font-weight:700;background:var(--bg)}
+.ag-hsl td.nm{color:var(--teal);font-weight:700}
+.ag-mrec{margin-top:12px;font-family:"Lexend Deca","Avenir Next",Arial,sans-serif}.ag-mrec-b{display:flex;gap:14px;align-items:center;font-size:13px;color:var(--teal);font-weight:600}
+.ag-mact{font:inherit;font-weight:700;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:4px;padding:5px 10px;cursor:pointer}.ag-mact.pulse,.ag-mselb.pulse{border-color:#ff5c35;animation:hdp 1.6s infinite}
+.ag-mmenu{max-width:230px;font-size:13px}.ag-mmenu span{display:block;padding:7px 10px;color:var(--muted)}.ag-mmenu button{outline:1.5px dashed var(--teal);outline-offset:-2px}
+#view-agent .ag-mscr{margin-top:16px;padding:0;font-family:"Lexend Deca","Avenir Next",Arial,sans-serif;font-size:13.5px}
+.ag-mscr-t{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line)}.ag-mscr-t h3{margin:0;font-size:18px;font-weight:600}.ag-mx{font:inherit;font-size:16px;background:none;border:0;color:var(--fg);cursor:pointer;padding:4px 8px}
+.ag-mbody{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,3fr);gap:24px;background:var(--grey-soft);margin:16px 18px;padding:16px}
+.ag-m2,.ag-mtop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:8px}.ag-mtop{margin-top:0;align-items:start}.ag-mcp{display:block;margin-top:16px}
+.ag-msel{position:relative;min-width:0}.ag-mselb{display:flex;justify-content:space-between;gap:8px;width:100%;font:inherit;text-align:left;background:var(--surface);color:var(--fg);border:1px solid var(--fg);border-radius:4px;padding:9px 12px;cursor:pointer}
+.ag-mres{border:1px solid var(--line);border-radius:4px;background:var(--surface);box-shadow:0 4px 14px rgba(0,0,0,.12);margin-top:4px;padding:6px}.ag-mres button:not(.ag-fbox){display:block;width:100%;font:inherit;text-align:left;background:none;border:0;border-radius:4px;color:var(--fg);padding:8px;cursor:pointer}.ag-mres button:not(.ag-fbox):hover{background:var(--teal-soft)}.ag-mres span{display:block;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.ag-mc,.ag-mp{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:10px 12px;overflow-wrap:anywhere;min-width:0}.ag-mc.on,.ag-mp.on{border-color:var(--fg)}.ag-mc.off,.ag-mp.off{background:transparent;color:var(--muted)}.ag-mp{display:flex;gap:10px;align-items:center}
+.ag-mc-h{display:flex;gap:10px;align-items:center;min-height:40px;margin-bottom:6px}.ag-mav{flex:none;width:32px;height:32px;border-radius:50%;background:var(--grey-soft);display:grid;place-items:center;font-weight:600}
+.ag-mk{color:var(--muted);font-size:13px}
+.ag-mr{flex:none;width:18px;height:18px;padding:0;border-radius:50%;border:1.5px solid var(--muted);background:var(--surface)}button.ag-mr{cursor:pointer}button.ag-mr:disabled{cursor:not-allowed;opacity:.5}.ag-mr.on{border-color:var(--fg);background:var(--fg);box-shadow:inset 0 0 0 3.5px var(--surface)}
+.ag-mpv{margin-top:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;overflow-wrap:anywhere}.ag-mpv>.ag-mk{margin-top:10px}.ag-mpn{font-size:17px}
+.ag-mfoot{display:flex;gap:10px;padding:0 18px 16px}.ag-mfoot button{font:inherit;font-weight:700;border-radius:99px;padding:9px 22px;cursor:pointer}.ag-mgo{background:var(--teal);color:var(--surface);border:1px solid var(--teal)}.ag-mgo:disabled{background:var(--grey-soft);color:var(--muted);border-color:var(--grey-soft);cursor:not-allowed}.ag-mcan{background:var(--surface);color:var(--fg);border:1px solid var(--fg)}
+@media (max-width:760px){.ag-mbody{grid-template-columns:minmax(0,1fr);margin:12px;padding:12px}.ag-mtop{grid-template-columns:minmax(0,1fr)}.ag-m2{gap:8px}.ag-mc,.ag-mp{padding:8px}.ag-mc .ag-mc-h{flex-wrap:wrap;gap:6px}.ag-mc .ag-mc-h>div{flex:1 0 100%}}
+.ag-mc .ag-mav{width:24px;height:24px;font-size:13px}.ag-mc .ag-mc-h{gap:8px}.ag-mc .ag-mc-h>div>div{font-size:13px}
+@media (prefers-reduced-motion:reduce){.ag-mact.pulse,.ag-mselb.pulse{animation:none}}
+.ag-hsl-n{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+.tier{display:inline-flex;gap:7px;align-items:center;font-weight:700}
+.route{font-size:13.5px;margin-top:8px;padding:10px 12px;border-radius:8px;background:var(--teal-soft)}
+.act-link{color:#0b6bcb;font-weight:600;font-size:inherit}
+.act-sub{display:flex;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:10px;font-size:13px}.act-sub span{padding:4px 0 6px;color:var(--muted)}.act-sub span.on{color:var(--fg);font-weight:700;box-shadow:inset 0 -3px 0 #e8590c}
+.act-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px;font-size:12.5px}.act-search{border:1px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--muted);min-width:140px}.act-f{font-weight:700}
+.act-month{font-size:15px;margin:4px 0 8px}.act-month small{font-size:11.5px;color:var(--muted);margin-left:6px}
+.hs-h small{font-weight:400}
+.fa{margin:0;display:flex;flex-direction:column}
+.fa-row{padding:7px 0;border-bottom:1px solid var(--line)}
+.fa-row:last-child{border-bottom:0}
+.fa-row dt{font-size:12px;color:var(--muted)}
+.fa-row dd{margin:1px 0 0;font-size:13.5px;white-space:pre-wrap;word-break:break-word}
+.fa-row.msg dd{background:var(--bg);border-radius:6px;padding:6px 8px;margin-top:4px}
+.ea-wrap{margin-top:10px;max-height:640px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;background:#e9ebee;padding:14px}
+.ls-wrong{margin:8px 0 0;color:#a3341b;font-weight:700;font-size:13.5px}
+.cw-row{margin-top:2px}.cw-sel{font:inherit;font-weight:700;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:3px 8px;cursor:pointer;color:var(--fg)}
+.cw-sel.pulse{border-color:#ff5c35;color:#ff5c35;animation:hdp 1.6s infinite}
+.cw-menu{margin-top:6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);box-shadow:0 4px 14px rgba(0,0,0,.12);overflow:hidden}
+.cw-menu button{display:block;width:100%;text-align:left;font:inherit;background:none;border:0;padding:7px 10px;cursor:pointer;color:var(--fg)}.cw-menu button:hover{background:var(--bg)}.cw-menu button.on{font-weight:700}
+.later.auto{background:#e3f4ea;color:#1d6b3e;border-color:#9fd3b3}
+@keyframes hdp{50%{box-shadow:0 0 0 4px rgba(255,92,53,.18)}}
+.dl{border:1px solid var(--line);border-radius:8px;background:var(--surface);overflow:hidden;font-family:Arial,sans-serif}
+.dl-b{padding:12px 14px;max-height:520px;overflow-y:auto}
+.vf-title{font-weight:800;font-size:20px;border-left:4px solid var(--fg);padding:6px 12px;margin:-4px 0 14px;background:var(--surface);border-radius:4px}
+.hs-tap{cursor:pointer}
+.ag-hsx{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:760px){.ag-hsx{grid-template-columns:1fr}}
+.ag-hsx-main{min-width:0}
+.ag-hsx-main .act-sub{margin-top:12px}
+.hs-prop.hs-tap:hover,.hs-tabs span.hs-tap:hover,.hs-h.hs-tap:hover{background:var(--teal-soft)}
+.hs-h.hs-tap{border-radius:6px;padding:2px 6px;margin-left:-6px;margin-right:-6px}
+.hs-prop.ok,.hs-prop.ok:hover{outline:2px solid var(--green);background:var(--green-soft)}
+.hs-prop.ok .tag{color:var(--green)}
+.hs-tabs span.ok,.hs-tabs span.ok:hover,.hs-h.ok,.hs-h.ok:hover{background:var(--green-soft);color:var(--green);font-weight:700}
+.hs-h.ok small{color:var(--green);font-weight:700}
+.hs-tap:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+#view-agent .hs-tap:not(.ok){outline:1.5px dashed var(--teal);outline-offset:-1px}#view-agent .hs-act.hs-tap:not(.ok){outline:none}#view-agent .hs-tap:not(.ok):focus-visible{outline:2px solid var(--teal)}
+.pscr{margin-top:10px;max-width:720px;background:var(--surface);border:1px solid var(--line);border-left:5px solid #2e9e5b;border-radius:10px;padding:16px 20px;font-size:14px}
+.pscr p{margin:0 0 10px}
+.pscr-t{font-weight:800;font-size:24px;letter-spacing:.01em}
+.pscr-own{background:var(--teal-soft);border-radius:6px;padding:8px 12px;margin:10px 0 14px}
+.pscr-h{font-weight:800;font-size:15px;margin:14px 0 8px}
+.pscr-blank{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px dashed var(--line);border-radius:4px;padding:1px 6px}
+.pscr-link{color:var(--teal);text-decoration:underline dotted}
+#view-agent .act-link,#view-agent .pscr-link{color:inherit;text-decoration:none;font-weight:inherit;cursor:text}
+.pscr-obs{border-left-color:#d1a91c}
+.pscr-none{border-left-color:var(--line)}
+:root{--pnc:#b4531f}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--pnc:#f2a26d}}
+:root[data-theme="dark"]{--pnc:#f2a26d}
+:root[data-aud="pnc"] .card{border-top:4px solid var(--pnc)}
+:root:not([data-aud="pnc"]) .card{border-top:4px solid var(--teal)}
+.mt-table{border-collapse:collapse;font-size:13.5px;margin-top:10px;width:100%;max-width:620px}
+.mt-table th,.mt-table td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+.mt-table th{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.mt-table tr.on td{background:var(--teal-soft);font-weight:700}
+.att{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.qs{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);max-width:700px;padding:12px 14px}
+.cal{display:flex;gap:12px;margin-top:12px;max-width:560px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 14px;align-items:stretch}
+@media (prefers-reduced-motion:no-preference){@keyframes ring{50%{box-shadow:0 0 0 7px var(--teal-soft)}}}
+.bk{padding:18px 20px 8px;font-size:14px}
+.bk-title{font-size:15px;margin-bottom:18px}
+.mail{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden;min-width:0}
+.phone{border:1px solid var(--line);border-radius:22px;background:var(--bg);padding:14px 12px 16px}
+.choice.primary{width:100%;background:var(--teal);border-color:var(--teal);color:var(--surface)}
+.choice.primary:hover{background:var(--teal);filter:brightness(1.08)}
+.choice.primary small{color:var(--surface);opacity:.85;margin:0 0 2px}
+.choice.primary .arr{color:var(--surface)}
+.choice.primary:disabled{background:var(--surface);border-color:var(--line);color:var(--muted);cursor:not-allowed;filter:none}.choice.primary:disabled small,.choice.primary:disabled .arr{color:var(--muted)}
+.why{margin-top:10px;font-size:14px;max-width:68ch;background:var(--bg);border-left:3px solid var(--teal);padding:8px 12px;border-radius:0 8px 8px 0}
+.form{margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:20px;max-width:560px}
+.form-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;margin-bottom:8px}
+.bar{height:7px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;background:var(--teal);border-radius:99px;transition:width .2s}
+.fq{margin-bottom:16px}
+.fq-q{font-weight:700;font-size:14px;margin-bottom:6px}
+.fq-q .req{color:var(--orange)}
+.fq-hint{font-size:12px;color:var(--muted);margin:-3px 0 6px}
+.fq-info{font-size:14px;color:var(--fg);margin:0 0 6px}
+.opt{display:flex;gap:9px;align-items:flex-start;font-size:14px;padding:3px 0;color:var(--muted)}
+.opt.on{color:var(--fg);font-weight:700}
+.mark{flex:none;width:15px;height:15px;margin-top:3px;border:1.5px solid var(--muted);background:var(--surface)}
+.mark.r{border-radius:50%}.mark.c{border-radius:3px}
+.opt.on .mark{border-color:var(--teal);background:var(--teal);box-shadow:inset 0 0 0 2.5px var(--surface)}
+.fbox{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:14px;white-space:pre-wrap;min-width:0}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:480px){.frow{grid-template-columns:1fr}}
+.form-nav{display:flex;justify-content:space-between;gap:8px;margin-top:6px}
+.form-nav .btn{background:var(--teal);color:var(--surface);border-color:var(--teal)}
+.form-nav .btn:disabled{background:var(--surface);color:var(--muted);border-color:var(--line)}
+@media (prefers-reduced-motion:no-preference){.card{animation:in .18s ease-out}@keyframes in{from{transform:translateY(4px)}to{transform:none}}}
+.as{margin-top:10px;max-width:760px;border:1px solid #d5d9dc;border-radius:6px;background:#fff;color:#2b2f33;font-family:"Segoe UI",Arial,sans-serif;font-size:13px;overflow:hidden}
+:root{}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){}}
+:root[data-theme="dark"]{}
+.wrap:has(.prop-main.wide){max-width:1360px}
+.p1-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.p1-chip{border:1px solid #dfe3eb;background:#f5f8fa;border-radius:3px;padding:1px 6px;font-size:12px}
+.p1-pill{display:inline-block;background:#b42318;color:#fff;padding:2px 8px;border-radius:3px;font-size:12px;margin-top:3px}
+@media (min-width:761px){#view-agent.walk{grid-template-columns:190px minmax(0,1fr);gap:20px}}
+.ag-script{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:12px}
+.ag-sh{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.ag-line{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;margin:6px 0;font-size:14.5px;line-height:1.5}.ag-line .ag-who{font-weight:700;color:var(--teal);font-size:13px;padding-top:2px}.ag-line.caller .ag-who{color:var(--pnc)}.ag-line.caller div{color:var(--muted);font-style:italic}
+.ag-tips{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13.5px}.ag-tips summary{cursor:pointer;font-weight:600}.ag-tips ul{margin:8px 0 4px;padding-left:18px}.ag-tips li{margin:3px 0}
+.ag-leads{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.ag-lead{text-align:left;font:inherit;background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;color:var(--fg);display:flex;flex-direction:column;gap:4px}.ag-lead small{color:var(--muted);font-size:12.5px;line-height:1.4}.ag-lead[aria-pressed="true"]{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal-soft)}
+.ag-q{margin:10px 0}
+.ag-note{font-size:13.5px;color:var(--muted);margin:6px 0 0}
+.ag-rate{margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--surface)}
+.ag-opts{display:grid;gap:8px;margin:10px 0}
+.ag-msg{white-space:pre-wrap;font-size:13px}
+#view-agent .hs-card{max-height:none;overflow:visible;height:auto}
+.ag-split{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;align-items:start;margin-top:12px}@media (max-width:860px){.ag-split{grid-template-columns:minmax(0,1fr)}}
+.ag-form{margin-top:0;max-width:none}.ag-form .opt{background:none;border:0;width:100%;text-align:left;font:inherit;cursor:pointer;border-radius:6px}.ag-form .opt:not(.off):hover{background:var(--teal-soft)}.ag-form .opt.off{opacity:.45;cursor:not-allowed}.ag-form .opt.on{color:var(--fg);font-weight:700}.ag-form .opt.bad{color:var(--bad)}.ag-form .opt.bad .mark{border-color:var(--bad);background:var(--bad)}.ag-form .opt:disabled:not(.off){cursor:default}.ag-form .opt:disabled:not(.off):hover{background:none}.ag-bk .bk-cal .no,.ag-bk .bk-times .no{background:#9b2222;color:#fff;font-weight:700}.ag-bk .ag-note{font-size:12.5px}
+.ag-fbox{display:block;width:100%;text-align:left;font:inherit;font-size:13.5px;color:var(--muted);border:1.5px dashed var(--teal)!important;background:var(--surface);border-radius:6px;padding:8px 10px;cursor:pointer}.ag-fbox:hover{background:var(--teal-soft)}.ag-area{min-height:96px}
+.ag-dim{color:var(--muted);font-size:12px}
+.ag-ul{margin:4px 0 0;padding-left:18px;font-size:13.5px}.ag-ul li{margin:3px 0}
+.ag-rc{margin-top:12px;border:1px solid #cdd3dc;border-radius:10px;background:#f4f6f9;padding:10px 14px;color:#1b2430;font-size:13px}.ag-rc-h{font-weight:700;display:flex;align-items:center;gap:8px}.ag-rc-dot{width:9px;height:9px;border-radius:50%;background:#2e9e5b;box-shadow:0 0 0 3px #2e9e5b33}.ag-rc-dot.on{background:#e07b2a;box-shadow:0 0 0 3px #e07b2a33}.ag-rc-b{display:flex;gap:14px;align-items:center;margin-top:6px;flex-wrap:wrap}.ag-rc-b b{font-size:16px}
+.ag-rc-btn{border:1px solid #0b6bcb;color:#0b6bcb;border-radius:6px;padding:4px 10px;font-weight:700;background:#fff}.ag-rc-btn.off{opacity:.45;border-color:#999;color:#555}
+.ag-bk .bk-cal button,.ag-bk .bk-times button{font:inherit;background:none;border:0;cursor:pointer;color:inherit}.ag-bk .bk-cal button{padding:3px 0;border-radius:50%;font-size:11px}.ag-bk .bk-cal button:disabled,.ag-bk .bk-times button:disabled{cursor:not-allowed}.ag-bk .bk-cal .off{color:#bbb}.ag-bk .bk-cal .on{background:#0f7b6c;color:#fff;font-weight:700}.ag-bk .bk-cal button:not(.off):not(.on){outline:1.5px dashed #0f7b6c;outline-offset:-1px}
+.ag-bk .bk-times button{border:1px solid #cfd4da;border-radius:3px;padding:4px 2px;text-align:center;font-size:11px;background:#fff}.ag-bk .bk-times .off{opacity:.4}.ag-bk .bk-times .on{border-color:#0f7b6c;background:#e6f3f1;font-weight:700}.ag-bk .bk-times button:not(.off):not(.on):not(:disabled){border-style:dashed;border-color:#0f7b6c}
+.ag-bkdet{margin:4px 0 8px;font-size:12px}.ag-bk .bk-book:disabled{opacity:.5}
+.ag-done{margin-top:22px;padding:22px;border-radius:12px;background:var(--green-soft);border:1px solid var(--green);scroll-margin:24px}
+.ag-fin-h{display:flex;gap:14px;align-items:center}.ag-fin-h h3{margin:0;font-family:var(--display);font-size:23px;line-height:1.2}.ag-fin-h p{margin:3px 0 0;font-size:15px}
+.ag-fin-ic{flex:none;width:52px;height:52px}.ag-fin-ic circle{fill:var(--green)}.ag-fin-ic path{fill:none;stroke:var(--surface);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40}
+.ag-fin-sec{margin-top:18px}.ag-fin-k{display:flex;justify-content:space-between;gap:12px;font-size:14px;font-weight:700}
+.ag-fin-bar{display:flex;gap:4px;margin-top:8px}.ag-fin-bar i{flex:1;height:10px;border-radius:5px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--lv)}.ag-fin-bar i.on{background:var(--lv)}
+.ag-fin-b{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}#view-agent .ag-fin-b .btn{font-size:15px;padding:11px 18px}.ag-fin-b .btn.go{background:var(--teal);border-color:var(--teal);color:var(--surface)}.ag-fin-b .btn.go:hover{filter:brightness(1.08)}
+@media (prefers-reduced-motion:no-preference){.ag-done.new{animation:finin .35s ease-out}.ag-done.new .ag-fin-ic{animation:finpop .45s cubic-bezier(.3,1.5,.6,1)}.ag-done.new .ag-fin-ic path{animation:findraw .4s .25s ease-out backwards}.ag-done.new .ag-fin-bar i.cur{animation:finfill .5s .5s ease-out backwards}
+@keyframes finin{from{opacity:0;transform:translateY(10px)}}@keyframes finpop{from{transform:scale(.4)}}@keyframes findraw{from{stroke-dashoffset:40}}@keyframes finfill{from{background:var(--surface)}}}
+.ag-opts .choice.on{background:var(--teal-soft);outline:2px solid var(--teal);outline-offset:-1px}.ag-opts .choice small{display:block;font-weight:400;color:var(--muted);font-size:12.5px;margin-top:3px}
+button.ag-rc-btn{font:inherit;font-size:13px;font-weight:700;cursor:pointer}button.ag-rc-btn.go{background:#0b6bcb;color:#fff}button.ag-rc-btn.go:hover{background:#0957a6}
+.ag-line.spec .ag-who{color:#6b4fb3}
+.ag-script .ag-note{margin-top:8px}
+.hs-act{margin-top:10px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface)}.hs-act-h{font-size:12.5px;color:var(--muted);margin-bottom:6px}.hs-act-h b{color:var(--fg)}.hs-act-n{font-size:13px;line-height:1.45}.hs-act.ok{outline:2px solid var(--green);background:var(--green-soft)}.hs-act .ag-fbox{pointer-events:none}.hs-act.ag-notec .ag-fbox{pointer-events:auto}
+#view-agent .hs-card.ag-hs{padding:0;overflow:hidden;font-family:"Lexend Deca","Avenir Next",Arial,sans-serif;border-radius:8px}
+.ag-hs-bar{display:flex;justify-content:space-between;padding:8px 14px;font-size:13px;font-weight:600;color:var(--teal);background:var(--bg);border-bottom:1px solid var(--line)}
+.ag-hs-id{display:flex;gap:12px;align-items:center;padding:16px 14px 6px}
+.ag-hs-av{width:48px;height:48px;border-radius:50%;background:#7c98b6;color:#fff;display:grid;place-items:center;font-weight:600;font-size:17px;flex:none}
+.ag-hs-nm{font-weight:600;font-size:18px;line-height:1.25}
+.ag-hs-em{font-size:13px;color:var(--teal);word-break:break-all}
+.ag-hs-acts{display:flex;flex-wrap:wrap;gap:10px 14px;padding:10px 14px 14px;border-bottom:1px solid var(--line)}
+.ag-hs-acts span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;color:var(--muted)}
+.ag-hs-acts i{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--fg);display:grid;place-items:center}
+.ag-hs-acts svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ag-hs .hs-tabs{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
+.ag-hs .hs-tabs span{border-right:0;padding:10px 8px}
+.ag-hs .hs-tabs span.on{box-shadow:inset 0 -3px 0 #ff7a59}
+.ag-hs-body{padding:12px 14px 14px}
+.ag-hs-body>.hs-h{font-size:14px;margin-bottom:8px}
+.ag-hs .hs-prop{border-bottom:1px solid var(--line);border-radius:4px}
+.ag-hs .hs-act{border-radius:4px}.hs-feed .hs-act-h{display:flex;justify-content:space-between;gap:8px;color:var(--fg)}.hs-feed .act-time{color:var(--muted);font-weight:400;font-size:12px;white-space:nowrap}.ag-chev{color:var(--muted)}details.ag-fs{margin-top:10px;border-top:1px solid var(--line)}details.ag-fs>summary{cursor:pointer;font-weight:400}details.ag-fs>summary::after{content:none}details.ag-fs .ag-chev::before{content:"›"}details.ag-fs[open] .ag-chev::before{content:"⌄"}details.ag-fs:not([open])>summary{margin-bottom:0}.hs-feed .hs-act-n{color:var(--fg)}#view-agent .act-tools .act-f{font-weight:700;font-size:12.5px}.ag-done .ag-dim{font-weight:400}
+.ag-fa .fa-row{border-bottom:0;padding:5px 0}.ag-fa .fa-row dt{font-size:12.5px}.ag-fa .fa-row dd{font-size:13px}.ag-fa .p1-chips{margin-top:2px}
+:root{--easy:#2f6b45;--easy-soft:#e2f0e6;--easy-line:#8dbd9d;--mid:#7a5600;--mid-soft:#fdf1cd;--mid-line:#d9b452;--hard:#a3262a;--hard-soft:#fbe5e4;--hard-line:#dd9a98}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--easy:#7fc79a;--easy-soft:#1b3022;--easy-line:#3d6b4d;--mid:#ecc65c;--mid-soft:#352a10;--mid-line:#7a6226;--hard:#f39a96;--hard-soft:#3b1d1d;--hard-line:#854442}}
+:root[data-theme="dark"]{--easy:#7fc79a;--easy-soft:#1b3022;--easy-line:#3d6b4d;--mid:#ecc65c;--mid-soft:#352a10;--mid-line:#7a6226;--hard:#f39a96;--hard-soft:#3b1d1d;--hard-line:#854442}
+.easy{--lv:var(--easy);--lv-soft:var(--easy-soft);--lv-line:var(--easy-line)}.mid{--lv:var(--mid);--lv-soft:var(--mid-soft);--lv-line:var(--mid-line)}.hard{--lv:var(--hard);--lv-soft:var(--hard-soft);--lv-line:var(--hard-line)}
+.ag-lvls{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start;margin-bottom:4px}
+.ag-lvl-h{margin-bottom:8px}.ag-lvl-h b{display:block;font-size:16px;color:var(--lv)}.ag-lvl-h small{display:block;font-size:13px;line-height:1.4;color:var(--muted);min-height:2.8em}
+.ag-lvl-b{display:grid;gap:6px}
+.ag-lvls .ag-lead{background:var(--lv-soft);border-color:var(--lv-line);padding:9px 12px;min-height:44px;justify-content:center}.ag-lvls .ag-lead:hover{border-color:var(--lv)}
+.ag-lvls .ag-lead[aria-pressed="true"]{background:var(--lv);border-color:var(--lv);color:var(--surface);box-shadow:none}
+@media (max-width:760px){.ag-lvls{grid-template-columns:minmax(0,1fr)}.ag-lvl-h small{min-height:0}.ag-lvl-b{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ag-dot{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--teal);box-sizing:border-box}.choice.on .ag-dot{background:var(--teal);box-shadow:inset 0 0 0 3px var(--surface)}
+#view-agent :is(.rail h2,.ag-sh,.side-h,.next-h,.fq-hint,.form-top span,.hs-about dt,.hs-tabs span,.hs-h small,.hs-prop .tag,.hs-act-h,.tchip,.pscr-blank,.ag-dim,.choice small,.next small):not(.ag-bk *){font-size:13px}
+.ag-undo{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13.5px}.ag-undo:empty{display:none}
+.ag-paths{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:6px;font-size:14.5px}
+#view-agent .pscr p.ag-hl{background:var(--teal-soft);outline:2px solid var(--teal);border-radius:6px;padding:4px 8px;margin-left:-8px;margin-right:-8px}
+:root{--bad:#9b2222;--bad-soft:#fbe9e9}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bad:#f0a3a3;--bad-soft:#3a1d1d}}:root[data-theme="dark"]{--bad:#f0a3a3;--bad-soft:#3a1d1d}
+.ag-note.ag-bad{color:var(--bad);background:var(--bad-soft);border-radius:6px;padding:7px 10px;margin-top:2px}.ag-note.ag-ok{color:var(--fg);background:var(--teal-soft);border-radius:6px;padding:7px 10px;margin-top:2px}
+.ag-opts .choice.bad{background:var(--bad-soft);outline:2px solid var(--bad);outline-offset:-1px}.choice.bad .ag-dot{border-color:var(--bad);background:var(--bad);box-shadow:inset 0 0 0 3px var(--surface)}
+.ag-mail-f{display:flex;justify-content:flex-end;align-items:center;padding:8px 0 6px;border-top:1px solid var(--line)}.ag-mail-f button:disabled{opacity:.45;cursor:not-allowed}.ag-sent{font-weight:700;color:var(--green)}
+.ag-msgcard{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:6px 14px}.ag-msgcard dl{margin:0}.ag-msgrow{padding:8px 0;border-top:1px solid var(--line)}.ag-msgrow:first-child{border-top:0}.ag-msgrow dt{font-size:13px;color:var(--muted);margin-bottom:3px}.ag-msgrow dd{margin:0;font-size:14px;line-height:1.45}
+.ag-olk{border:1px solid var(--line);border-radius:8px;background:var(--surface);overflow:hidden;font-family:"Segoe UI",Arial,sans-serif}
+.ag-olk-bar{display:flex;gap:8px;align-items:center;background:#0f6cbd;color:#fff;padding:7px 12px;font-size:13px;font-weight:600}
+.ag-olk-ic{width:20px;height:20px;border-radius:4px;background:#fff;color:#0f6cbd;display:grid;place-items:center;font-weight:800;font-size:12px;flex:none}
+.ag-olk-hd{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;align-items:center;padding:7px 12px;border-bottom:1px solid var(--line);font-size:14px}.ag-olk-hd>span{color:var(--muted);font-size:13px}.ag-olk-ph{color:var(--muted);font-style:italic;font-size:13.5px}
+.ag-olk-body{padding:10px 12px;font-size:14px;line-height:1.5;min-height:60px}.ag-olk-body dl{margin:0}
+.ag-olk .ag-msgrow{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:8px;padding:4px 0;border:0}.ag-olk .ag-msgrow dt{margin:0;color:var(--fg);font-weight:600;font-size:14px}
+@media (max-width:560px){.ag-olk .ag-msgrow{grid-template-columns:1fr;gap:2px}}
+.ag-olk .ag-mail-f{padding:8px 12px}
+.trainee .later{display:none!important}
+.bk-page{max-width:520px;margin:10px 0 0;border:1px solid #d6dbe1;border-radius:8px;background:#fff;padding:14px 16px;font-size:12.5px;color:#222}
+.bk-title{text-align:center;font-weight:700;font-size:14px;margin-bottom:10px}.bk-svc{display:flex;justify-content:space-between;align-items:flex-start;border:2px solid #0f7b6c;border-radius:6px;padding:8px 10px;margin:0 auto 12px;max-width:300px}.bk-sub{color:#555;font-size:11.5px}.bk-check{color:#0f7b6c;font-weight:700}
+.bk-k{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#444;margin:10px 0 4px}.bk-sel{border-bottom:1px solid #999;padding:4px 2px;max-width:300px}
+.bk-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.bk-month{text-align:center;margin-bottom:4px}
+.bk-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}.bk-cal span{padding:3px 0;border-radius:50%;font-size:11px}.bk-cal .bk-dow{color:#666;font-weight:700}.bk-cal .off{color:#bbb}.bk-cal .on{background:#0f7b6c;color:#fff;font-weight:700}
+.bk-times{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.bk-times span{border:1px solid #cfd4da;border-radius:3px;padding:4px 2px;text-align:center;font-size:11px}.bk-times .on{border-color:#0f7b6c;background:#e6f3f1;font-weight:700}
+.bk-form{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}.bk-form label{display:flex;flex-direction:column;gap:2px;font-size:11.5px;color:#444}.bk-form input{border:0;border-bottom:1px solid #999;font:inherit;font-size:12.5px;padding:3px 2px;background:transparent;color:#222}
+.bk-book{background:#0f7b6c;border-color:#0f7b6c;color:#fff;padding:8px 36px}.bk-foot{text-align:center;color:#666;font-size:10.5px;margin-top:12px;line-height:1.5}
+.bk-done{color:#14232a;margin-top:8px;padding:8px 12px;border-radius:6px;background:#e6f3f1;border:1px solid #0f7b6c}
+@media (max-width:560px){.bk-two,.bk-form{grid-template-columns:1fr}}
+</style>
+
+<div class="wrap">
+<header>
+  <div>
+    <h1>Intake Agent Simulator</h1>
+    <div class="sub">Intake Agent practice: one call, step by step, from the opening script to the HubSpot check · callers are made up</div>
+  </div>
+</header>
+
+</div>
+
+<script>
+
+
+document.documentElement.classList.add("trainee");
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+const agMatter=L=>L.issue===1?"Litigation":"Hourly Non-Litigation";
+
+const BOOKED={high:["Tuesday, November 3, 2026","10:30 AM - 10:45 AM"],medium:["Wednesday, November 4, 2026","9:00 AM - 9:15 AM"],low:["Thursday, November 5, 2026","1:00 PM - 1:15 PM"],unq:["Thursday, November 5, 2026","2:30 PM - 2:45 PM"]};
+
+const ISSUES=["False statements or accusations posted online","Attacks on my business (reviews, social media posts, complaints)","Unwanted news articles, public records","Sextortion, extortion or online blackmail","Revenge pornography / adult content online","Leaked personal information / doxxing","Other"];
+const PLATFORMS=["Google","Glassdoor / Indeed","Better Business Bureau (BBB)","Yelp","Avvo","Healthgrades / WebMD / Vitals / ZocDoc / RateMD","RateMyProfessor","\"Complaint\" site (e.g. PissedConsumer, RipoffReport)","Tripadvisor","Facebook / LinkedIn / X / Instagram","Reddit","Other"];
+const HEARD=["Google/Bing","ChatGPT/Claude/Gemini/Other AI","Referred by an attorney","Referred by a past client","Referred by friend of the firm","I am a past client","YouTube","LinkedIn","Facebook","Instagram","TikTok","Reddit","Lawyer directory/forum","Email","Other"];
+const WHO=["Elected or appointed official","Licensed professional (doctor, CPA, attorney, etc.)","Founder, executive, or business owner","Public figure","Private individual","Other"];
+const LEADS=[
+ {key:"high",tier:0,first:"Dana",last:"Example",email:"dana.example@example.com",phone:"+1 (555) 010-0142",
+  issue:1,platforms:[0,3,5],when:0,content:0,poster:1,impact:[0,1,2],goal:[1],heard:0,who:1,paid:0},
+ {key:"medium",tier:1,first:"Marcus",last:"Sample",email:"marcus.sample@example.com",phone:"+1 (555) 010-0177",
+  issue:2,platforms:[],br:{src:[0,1],when:[2],impact:[1,3],goal:[0,1],crim:[0],ongoing:[1],sealed:[0]},heard:1,who:2,paid:0},
+ {key:"acr",tier:1,first:"Priya",last:"Placeholder",email:"priya.placeholder@example.com",phone:"+1 (555) 010-0123",
+  issue:4,platforms:[],br:{acrsit:[2],own:[0],minor:[1]},heard:11,who:4,paid:0},
+ {key:"unq",tier:3,first:"Chris",last:"Demo",email:"chris.demo@example.com",phone:"+1 (555) 010-0199",
+  issue:3,platforms:[],br:{goal:[1],sxtype:[0],sxfor:[0],adult:[0]},heard:0,who:2,paid:1}
+];
+
+const NEWS_SRC=["News Outlet","Mugshot Site","Police Blotter","Government Database","Court Related Website"];
+const IMPACT2=["Employment concerns","Negative business impact","Social Impacts","Emotional impact","No impact (yet)","Other"];
+const NEWS_GOAL=["Pursue formal remedies (corrections, updates, or removals)","Reduce the visibility of this content online","Just looking for information or advice","Other"];
+const YN=["Yes","No"], SEALED_O=["Yes","No","In the process","Unsure what that means"];
+const SX_GOAL=["Talk with an attorney about my options for handling this","Get information and resources to handle the situation myself","Unsure"];
+const SX_TYPE=["Online Sextortion Scam","Former Partner / Sugar Baby Arrangement","Escort Dispute","Email Asking for Bitcoin","Other"];
+const SX_FOR=["Myself","My Child","Someone Else"];
+const ACR_SIT=["Someone is threatening to release pictures of me (or already has)","Active adult content creator trying to stop piracy","Former adult content creator or model trying to remove old work"];
+const ACR_OWN=["Yes","No","Unsure"];
+
+const FS_WHERE=["Social media","\"Are We Dating the Same Guy\" / Tea App","Business review website","Discussion threads/forms (Reddit, Substack)","Video platform (Twitch, YouTube)","Other"];
+const FS_IMPACT=["Employment Concerns","Negative Business Impacts","Social Impacts","Emotional Impacts","No Impact (Yet)","Other"];
+
+const DX_WHO=["Former spouse, partner or personal aquaintance","Business competitor","Advocacy group / political organization","Data broker or 'people search site'","Other / Unknown"];
+function branchQs(L){
+  if(L.key==="low") return [["Where is the information posted?","c",["Social media site (X, Facebook, Reddit, etc)","Blog/Website","Dark web","\"People Search\" Site","Other"],"dxwhere"],["Do you know who posted the content?","r",DX_WHO,"dxwho"],["What are your goals?","c",["Immediate removal of content","Legal action against the poster","Online reputation monitoring","Just looking for general information & helpful resources"],"dxgoal"],["Type of exposure","c",["Home address","Contact information","SSN / financial information","Employer information","Information about minors / children","Photos / location tracking","Medical information","Other"],"dxtype"]];
+  if(L.key==="fs") return [["Where is the content appearing?","c",FS_WHERE,"fswhere"],["When was the content originally posted?","r",["Within the last year","2-3 years ago","Older than 3 years"],"fswhen"],["Do you know the identity of the perpetrator?","r",["No, they are anonymous","I have a username or online identity only","Yes, I know who it is"],"fswho"],["Which best describes the content?","r",["Completely untrue or fabricated","Partially true but misleading","Accurate or real, but damaging/unwanted"],"fscontent"],["How is this impacting you?","c",FS_IMPACT,"fsimpact"],["What outcome(s) are you primarily seeking?","c",["Take legal action against the poster(s)","Get the content taken down or de-indexed","Just looking for information or advice"],"fsgoal"]];
+  if(L.key==="dnc") return [["How is this issue impacting you?","c",["Employment concerns","Negative business impact","Social impact","Emotional impact","Other"],"impact"]];
+  if(L.issue===2) return [["What is the source of the information?","c",NEWS_SRC,"src"],["When was the content originally posted?","r",["Within the last year","2-3 years ago","Older than 3 years"],"when"],["How is this impacting you?","c",IMPACT2,"impact"],["What is your main goal?","c",NEWS_GOAL,"goal"],["Is the content in reference to criminal conduct?","r",YN,"crim"],["Is the case ongoing?","r",YN,"ongoing"],["Has this matter been sealed or expunged?","r",SEALED_O,"sealed"]];
+  if(L.issue===3) return [["What is your main goal?","r",SX_GOAL,"goal"],["What is the situation type?","r",SX_TYPE,"sxtype"],["Are you reaching out for yourself, your child, or for someone else?","r",SX_FOR,"sxfor"],["Are you 18?","r",YN,"adult"]];
+  if(L.issue===4) return [["How would you describe your situation?","r",ACR_SIT,"acrsit"],["Do you own the copyright or rights to the content?","r",ACR_OWN,"own"],["Were you under the age of 18 when the content was produced?","r",YN,"minor"]];
+  return null;
+}
+function branchFields(L){const B=branchQs(L);return B?B.map(q=>({q:q[0],req:1,hint:q[1]==="c"?"Select all that apply":"",t:q[1],o:q[2],v:L.br[q[3]]})):null;}
+
+const FORM_MSG={
+ sx:"Caller met someone on Instagram about a week ago and sent private photos. They now say they'll send the photos to his boss and his family unless he pays $2,500 in Bitcoin by 8 PM tonight. They have a list of his followers and keep messaging him. He hasn't sent any money. He wants it to stop and doesn't know what to do.",
+ high:"Caller has a dental practice. Since March, an account called \"TruthAboutDrK\" has posted one-star reviews on Google, Yelp and Healthgrades saying the practice overbills patients and uses expired materials. She says they're made up and this person was never a patient. The latest went up last week. Two job candidates have asked about the reviews, and new patient bookings are down. She wants the reviews taken down, and she asked how much we charge.",
+ medium:"Caller was arrested on a theft charge in 2019 after a customer disputed a job. The Circle City Courier ran a story that names him and his company, and his mugshot is on another site. Both still come up when people search his name. The charges were dismissed a few months later, and the record was sealed in 2023. A commercial client backed out of a contract last month after looking him up. He emailed the paper last year and got no answer. He wants the article taken down or updated and the mugshot removed.",
+ acr:"Caller made videos for a subscription site in college and stopped in 2019. Some were reposted on two free tube sites, one with her real first name in the title. She doesn't know who reposted them and can send the links. She filmed them herself, and she was 19 and 20 at the time. She starts a teaching job in January and is worried someone at the school will find them. She wants them taken down.",
+ unq:"Caller met someone on a dating app, moved to Instagram and video chatted. They said they recorded it and would send it to his family and his food truck's Instagram followers unless he paid $1,000. He sent $300 in gift cards, they asked for more, and he stopped answering and blocked them. No contact since, but he's worried it will start again. He wants to know how to handle it himself and isn't looking to hire a lawyer."};
+
+function buildForm(L){return [
+ {fields:[
+  {row:[{q:"First Name",req:1,t:"text",v:L.first},{q:"Last Name",req:1,t:"text",v:L.last}]},
+  {q:"Email",req:1,t:"text",v:L.email},
+  {q:"Phone",req:1,t:"text",v:"US  "+L.phone},
+  {q:"Is your situation related to online content or internet-based activity (including online extortion or blackmail)?",req:1,t:"r",o:["Yes","No"],v:[0]},
+  {q:"Which best describes your issue?",req:1,t:"r",o:ISSUES,v:[L.issue]}]},
+ {fields:branchFields(L)||[
+  {q:"Which platforms are involved?",req:1,hint:"Select All That Apply",t:"c",o:PLATFORMS,v:L.platforms},
+  {q:"When was the content originally posted?",req:1,t:"r",o:["Within the last year","2-3 years ago","Older than 3 years"],v:[L.when]},
+  {q:"Which best describes the content?",req:1,t:"r",o:["Completely untrue or fabricated","Partially true but misleading","Accurate or real, but damaging/unwanted"],v:[L.content]},
+  {q:"Do you know who is responsible for posting the content?",req:1,t:"r",o:["No, they are anonymous","I have a username or online identity only","Yes, I know who it is"],v:[L.poster]},
+  {q:"How is this impacting you or your business?",req:1,hint:"Select All That Apply",t:"c",o:["Recruiting concerns","Client loss / sales impact / financial loss","Reputational impact","No impact (yet)","Other"],v:L.impact},
+  {q:"What is your main goal?",req:1,hint:"Select All That Apply",t:"c",o:["Take legal action against the poster(s)","Get the content taken down or de-indexed","Just looking for information or advice"],v:L.goal}]},
+ {fields:[
+  {q:"Please provide a detailed summary of your situation to help our intake team understand what's happening and how we can best assist you. Include any key facts, context, timelines, recent developments, or goals you feel are important. You may also upload links, screenshots, or supporting documents for our review.",req:1,t:"area",v:FORM_MSG[L.key]}]},
+ {fields:[
+  {q:"How Did You Hear About Us?",req:1,t:"r",o:HEARD,v:[L.heard]},
+  {q:"Which best describes you?",req:1,t:"r",o:WHO,v:[L.who]}]},
+ {submit:1,fields:[
+  {q:"How Our Consultation Process Works",t:"info",v:"Every matter starts with a free case evaluation with our intake team. If your situation is a good fit, you'll be offered a one-hour consultation with a Minc Law attorney, who will review your matter in depth, explain your options, and lay out a plan. The consultation is $500, and if you hire us within two business days, the full fee is applied to your retainer. There's no obligation: you decide whether to book it after your free evaluation."},
+  {q:"If we determine that we are a good fit for your matter, would you be willing to move forward with a paid attorney consultation as a next step?",req:1,t:"r",o:["Yes","No"],v:[L.paid]},
+  {q:"Privacy Policy Disclaimer",t:"c",o:["By providing your phone number, you agree to receive text messages from Minc Law. Message and data rates may apply. Message frequency varies. Reply STOP to opt out. View our Privacy Policy and Terms and Conditions."],v:[0]}]}
+];}
+const HIGH_SCRIPT=["Thank you again for sharing all of that with me. Based on everything you've described, this is exactly the kind of matter our team handles, and the good news is I can get you connected with them right now for a free case evaluation.",
+ "Just so you know what to expect: this next conversation is with our in-house team here at Minc Law. They'll take a closer look at the specifics of your situation, walk you through what your options generally look like, and help you understand what a path forward could be. It's free, it's confidential, and there's no obligation on your end.",
+ "I'm going to transfer you over to them now — please hold for just a moment while I connect you."];
+
+const TIERS=[
+ {v:"High Priority"},
+ {v:"Medium Priority"},
+ {v:"Low Priority"},
+ {v:"Unqualified (Financial Restriction)"},
+ {v:"Unqualified"}];
+const CHIP={"High Priority":"#bfe8cd","Medium Priority":"#c9dcf6","Low Priority":"#f4d75e","Unqualified (Financial Restriction)":"#f6c9a3","Unqualified":"#f2b9b9"};
+
+
+const AG_EXTRA={key:"offl",tier:4,first:"Jordan",last:"Mockup",email:"jordan.mockup@example.com",phone:"+1 (555) 010-0155",issue:6,platforms:[],when:0,content:0,poster:0,impact:[],goal:[],heard:0,who:4,paid:0};
+
+const AG_SX={key:"sx",tier:0,first:"Alex",last:"Trial",email:"alex.trial@example.com",phone:"+1 (555) 010-0164",issue:3,platforms:[],br:{goal:[2],sxtype:[0],sxfor:[0],adult:[0]},heard:6,who:4,paid:0};
+const AG_LEADS=LEADS.concat([AG_SX,AG_EXTRA]);
+const AG_SAY={
+ high:{open:"Hi, it's my first time calling. Before we start, how much do you charge?"},
+ medium:{open:"It's my first time."},
+ acr:{open:"It's my first time. Some old videos of me got reposted online, and I'm not sure if it's something you handle."},
+ unq:{open:"Hi, this is my first time. Someone I met online recorded me on a video call, and now they're threatening to send it to my family unless I pay them."},
+ sx:{open:"First time. Sorry, I'm kind of panicking. Someone is threatening to send private photos of me to everyone I know."},
+ offl:{open:"Hi, it's my first time. My neighbor has been telling my landlord lies about me, and I want to know if I can do anything about it.",confirm:"That's right. Nothing's been posted anywhere.",extort:"No, nothing like that. It's texts to my landlord and things she says in the hallway."}};
+
+const AG_XF=[
+ {key:"xcl",xfer:1,first:"Sam",last:"Specimen",phone:"+1 (555) 010-0171",row:"eng",
+  open:"Hi, this is Sam Specimen. I have an existing matter. I'm working with Dorrian Horsey.",
+  rowBad:{new:"Not this one. Sam is already a client, so it isn't a new matter, even though it's about something online.",else:"Not this one. Sam is a current client: actively engaged with someone at the firm."},
+  callerRow:"Sam Specimen, current client",
+  qs:[["Who is the attorney or Intake Specialist that you are working with?","Dorrian Horsey.","Working with","Dorrian Horsey (attorney)","who Sam is working with"],
+      ["Good call back number in case we get disconnected?","It's +1 (555) 010-0171.","Call back number","+1 (555) 010-0171","the call back number"],
+      ["Reason for the call?","There's a new post about me on the same forum. I want to know if it can be added to my removal request.","Reason for the call","A new post on the same forum; wants to know if it can be added to the removal request","the reason for the call"]],
+  whoQ:"Who do you ring?",ok:"alex",okNote:"Right. Alex Turi is Dorrian Horsey's paralegal. We don't direct transfer to attorneys; you transfer to their paralegals.",
+  opts:[["atty","Ring Dorrian Horsey","The attorney Sam asked for","Not this one. We don't direct transfer to attorneys; you transfer to their paralegals."],
+        ["alex","Ring Alex Turi","Paralegal",""],
+        ["mel","Ring Mel Hughes","Paralegal","Not this one. Mel works with Daniel Powell and Michael Pelagalli. Dorrian Horsey's paralegal is Alex Turi."],
+        ["ext3","Ring the intake team (extension 3)","Intake","Not this one. Extension 3 is the intake team, for new matters. Sam is a current client, so ring Dorrian Horsey's paralegal."]],
+  T:{name:"Alex Turi",first:"Alex"},
+  hold:["Let me see if Alex Turi, Dorrian's paralegal, is available. Please hold for just a moment.","Okay, thanks."],
+  recap:["Hi Alex, I have Sam Specimen on the line, one of Dorrian Horsey's clients. Sam found a new post on the same forum and wants to know if it can be added to the removal request. Can you take the call?","Sure, put Sam through."],
+  conn:["Sam, I have Alex Turi, Dorrian's paralegal, on the line. She'll help you from here.","Great. Thank you."],
+  back:["I'm sorry, Alex isn't available right now. I'll take a message and email it to her with your call back number and the reason for your call.","Okay, that's fine."],
+  subj:"Phone message: Sam Specimen (Dorrian Horsey's client)",
+  body:"Sam Specimen, a client of Dorrian Horsey's, called for Dorrian.\nCall back number: +1 (555) 010-0171\nReason for the call: a new post on the same forum; wants to know if it can be added to the removal request.",
+  rb:["So Alex will get your message and can call you back at +1 (555) 010-0171. Is that all correct?","Yes, that's right."],bye:"Thanks. Bye."},
+ {key:"xin",xfer:1,first:"Robin",last:"Prototype",phone:"+1 (555) 010-0172",row:"eng",
+  open:"Hi, this is Robin Prototype. Sort of an existing one. I had a free case evaluation with Macy Colbert last week, and she asked me for some screenshots.",
+  rowBad:{new:"Not this one. Robin already has an open intake file with Macy Colbert.",else:"Not this one. An open intake file counts as actively engaged with someone at the firm."},
+  callerRow:"Robin Prototype, open intake file",
+  qs:[["Who is the attorney or Intake Specialist that you are working with?","Macy Colbert.","Working with","Macy Colbert (Intake Specialist)","who Robin is working with"],
+      ["Good call back number in case we get disconnected?","It's +1 (555) 010-0172.","Call back number","+1 (555) 010-0172","the call back number"],
+      ["Reason for the call?","I sent Macy the screenshots yesterday. I want to make sure she got them, and I have a question about the attorney consult.","Reason for the call","Sent the screenshots Macy asked for; wants to confirm she got them, and has a question about the attorney consult","the reason for the call"]],
+  whoQ:"Who do you ring?",ok:"macy",okNote:"Right. Robin is working with Macy Colbert, so see if Macy is available.",
+  opts:[["macy","Ring Macy Colbert","Intake Specialist",""],
+        ["darcy","Ring Darcy Buxton","Intake Manager","Not this one. Robin is working with Macy Colbert, so see if Macy is available first."],
+        ["alex","Ring Alex Turi","Paralegal","Not this one. Robin's file is still with the intake team, not the legal team."]],
+  T:{name:"Macy Colbert",first:"Macy"},
+  hold:["Let me see if Macy is available. Please hold for just a moment.","Sure."],
+  recap:["Hi Macy, I have Robin Prototype on the line. Robin had a free case evaluation with you last week and sent the screenshots you asked for yesterday. Robin wants to make sure you got them, and has a question about the attorney consult. Can you take the call?","Yes, I have them. Put Robin through."],
+  conn:["Robin, I have Macy Colbert on the line.","Oh, great. Thank you!"],
+  back:["I'm sorry, Macy isn't available right now. I'll take a message and email it to her with your call back number and the reason for your call.","Okay. Thanks."],
+  subj:"Phone message: Robin Prototype (open intake file)",
+  body:"Robin Prototype called for you (free case evaluation last week).\nCall back number: +1 (555) 010-0172\nReason for the call: sent the screenshots you asked for yesterday; wants to confirm you got them, and has a question about the attorney consult.",
+  rb:["So Macy will get your message and can call you back at +1 (555) 010-0172. Is that all correct?","Yes, that's right."],bye:"Thanks. Bye."},
+ {key:"xct",xfer:1,first:"Pat",last:"Template",phone:"+1 (555) 010-0173",row:"else",
+  open:"Hi, this is Pat Template. Neither, I'm calling from the court.",
+  rowBad:{new:"Not this one. Pat isn't calling about a matter of their own.",eng:"Not this one. A court isn't a client or an open intake file: it's something else."},
+  callerRow:"Pat Template",
+  qs:[["Are you calling from a court?","Yes. The clerk's office at the Court of Common Pleas.","From a court?","Yes: the Court of Common Pleas, clerk's office","whether they're from a court"],
+      ["Who are you looking to speak with?","Daniel Powell.","Looking to speak with","Daniel Powell (attorney)","who they're looking for"],
+      ["Good call back number in case we get disconnected?","It's +1 (555) 010-0173.","Call back number","+1 (555) 010-0173","the call back number"],
+      ["Reason for the call?","The judge needs to move a hearing on one of Mr. Powell's cases. I need to confirm a new date.","Reason for the call","The judge needs to move a hearing on one of Daniel Powell's cases; needs to confirm a new date","the reason for the call"]],
+  whoQ:"Who do you ring?",ok:"mel",okNote:"Right. Mel Hughes is Daniel Powell's paralegal. Court personnel get a faster lane to the legal team through the paralegals.",
+  opts:[["atty","Ring Daniel Powell","The attorney Pat asked for","Not this one. We don't direct transfer to attorneys; you transfer to their paralegals."],
+        ["mel","Ring Mel Hughes","Paralegal",""],
+        ["alex","Ring Alex Turi","Paralegal","Not this one. Alex works with Aaron Minc, Dorrian Horsey and Mackenzie Detrich. Daniel Powell's paralegal is Mel Hughes."]],
+  T:{name:"Mel Hughes",first:"Mel"},
+  hold:["Let me see if Mel Hughes, Daniel Powell's paralegal, is available. Please hold for just a moment.","Sure."],
+  recap:["Hi Mel, I have Pat Template from the clerk's office at the Court of Common Pleas on the line. The judge needs to move a hearing on one of Daniel's cases, and Pat needs to confirm a new date. Can you take the call?","Yes, put Pat through."],
+  conn:["Pat, I have Mel Hughes, Daniel Powell's paralegal, on the line.","Thank you."],
+  back:["I'm sorry, Mel isn't available right now. I'll take a message and email it to her with your call back number and the reason for your call.","That's fine, thank you."],
+  subj:"Phone message: Court of Common Pleas, for Daniel Powell",
+  body:"Pat Template from the clerk's office at the Court of Common Pleas called for Daniel Powell.\nCall back number: +1 (555) 010-0173\nReason for the call: the judge needs to move a hearing on one of Daniel's cases; Pat needs to confirm a new date.",
+  rb:["So Mel will get your message and can call you back at +1 (555) 010-0173. Is that all correct?","Yes, that's right."],bye:"Thanks. Bye."},
+ {key:"xan",xfer:1,msgOnly:1,first:"Lee",last:"Draft",phone:"+1 (555) 010-0174",row:"else",
+  open:"Hi, this is Lee Draft. Neither, I'm calling about the building.",
+  rowBad:{new:"Not this one. Lee isn't calling about a matter of their own.",eng:"Not this one. Lee isn't a client or a lead: it's something else."},
+  callerRow:"Lee Draft",
+  qs:[["Are you calling from a court?","No.","From a court?","No","whether they're from a court"],
+      ["Where are you calling from?","Parkview Property Management. We manage your building.","Calling from","Parkview Property Management (manages the building)","where they're calling from"],
+      ["Who are you looking to speak with?","Anna Minc. She's our contact for your suite.","Looking to speak with","Anna Minc","who they're looking for"],
+      ["Good call back number in case we get disconnected?","It's +1 (555) 010-0174.","Call back number","+1 (555) 010-0174","the call back number"],
+      ["Reason for the call?","We need to schedule the yearly fire alarm inspection in your suite next week. Someone has to let the inspector in.","Reason for the call","Scheduling next week's yearly fire alarm inspection in the suite; someone has to let the inspector in","the reason for the call"]],
+  whoQ:"What do you do?",ok:"msg",okNote:"Right. Please do not transfer calls to Anna; she would prefer a message be taken and then emailed to her.",
+  opts:[["msg","Take a message and email it to Anna Minc","",""]],
+  T:{name:"Anna Minc",first:"Anna"},
+  say:["I'll take a message for Anna and email it to her right away, so she can get back to you.","Great, thanks."],
+  subj:"Phone message: Parkview Property Management (fire alarm inspection)",
+  body:"Lee Draft from Parkview Property Management called for you.\nCall back number: +1 (555) 010-0174\nReason for the call: needs to schedule next week's yearly fire alarm inspection in the suite; someone has to let the inspector in.",
+  rb:["So Anna will get your message and can call you back at +1 (555) 010-0174. Is that all correct?","Yes. Thank you."],bye:"Bye now."},
+ {key:"xsl",xfer:1,msgOnly:1,first:"Kim",last:"Testcase",phone:"+1 (555) 010-0175",row:"else",
+  open:"Hi there, this is Kim Testcase. Neither, actually. I'm calling from Lakeview Answering.",
+  rowBad:{new:"Not this one. Kim isn't calling about a matter of their own.",eng:"Not this one. Kim isn't a client or a lead: it's something else."},
+  callerRow:"Kim Testcase",
+  qs:[["Are you calling from a court?","No.","From a court?","No","whether they're from a court"],
+      ["Where are you calling from?","Lakeview Answering. We answer phones for law firms after hours.","Calling from","Lakeview Answering (an after-hours answering service)","where they're calling from"],
+      ["Who are you looking to speak with?","Whoever handles your phones and intake.","Looking to speak with","Whoever handles the phones and intake","who they're looking for"],
+      ["Good call back number in case we get disconnected?","It's +1 (555) 010-0175.","Call back number","+1 (555) 010-0175","the call back number"],
+      ["Reason for the call?","I'd love to set up a quick demo of our after-hours answering service.","Reason for the call","Wants to set up a demo of their after-hours answering service (a sales call)","the reason for the call"]],
+  whoQ:"What do you do?",ok:"msg",okNote:"Right. It's a sales call (someone trying to sell our firm something, not an intake): take a message and send it to Darcy Buxton.",
+  opts:[["ext3","Ring the intake team (extension 3)","Kim asked for whoever handles phones and intake","Not this one. It's a sales call: someone trying to sell our firm something, not an intake. Take a message and send it to Darcy Buxton."],
+        ["ring","Ring Darcy Buxton","Intake Manager","Not this one. For a sales call, take a message and send it to Darcy Buxton."],
+        ["msg","Take a message and email it to Darcy Buxton","",""]],
+  T:{name:"Darcy Buxton",first:"Darcy"},
+  say:["I'll take a message and pass it along to the right person.","Great. Thanks so much."],
+  subj:"Phone message: Lakeview Answering (sales call)",
+  body:"Kim Testcase from Lakeview Answering called (a sales call).\nCall back number: +1 (555) 010-0175\nReason for the call: wants to set up a demo of their after-hours answering service.",
+  rb:["I have your call back number as +1 (555) 010-0175. Is that correct?","Yes, that's right."],bye:"Thanks. Bye."}];
+AG_XF.forEach(x=>{AG_LEADS.push(x);AG_SAY[x.key]={open:x.open};});
+
+const AG_DNC={key:"dnc",tier:2,first:"Taylor",last:"Rehearsal",email:"5550100176@call.com",phone:"+1 (555) 010-0176",noEmail:1,issue:6,platforms:[],br:{impact:[2,3]},heard:0,who:4,paid:0};
+AG_LEADS.push(AG_DNC);
+
+const AG_FS={key:"fs",tier:0,first:"Morgan",last:"Practice",email:"morgan.practice@example.com",phone:"+1 (555) 010-0188",issue:0,platforms:[],br:{fswhere:[0],fswhen:[0],fswho:[2],fscontent:[0],fsimpact:[0,2,3],fsgoal:[0,1]},heard:2,who:4,paid:0};
+AG_LEADS.push(AG_FS);
+AG_SAY.fs={open:"Hi, this is my first time calling. My old roommate posted lies about me on Facebook, and it's all over my town."};
+FORM_MSG.fs="Caller says her former roommate posted in their town's public Facebook group on October 12 that she stole $1,800 in rent money and was fired from her last job for stealing. She says both are false and has bank records showing she paid. The poster used her own name, and the post has been shared about 40 times. Caller works at a credit union, and her manager asked her about it last week. She wants the post taken down and is considering legal action.";
+
+const AG_DX={key:"low",tier:2,first:"Casey",last:"Testrun",email:"casey.testrun@example.com",phone:"+1 (555) 010-0191",issue:5,platforms:[],br:{dxwhere:[0],dxwho:[4],dxgoal:[0,1],dxtype:[0,1]},heard:0,who:4,paid:0};
+AG_LEADS.push(AG_DX);
+AG_SAY.low={open:"Hi, first time. Somebody put my home address and phone number on Facebook."};
+FORM_MSG.low="Caller says someone posted his home address and cell phone number in a neighborhood Facebook group last Thursday, after an argument about the dog park. The account is new and has no real name, so he doesn't know who posted it. Strangers have been calling and texting him since, and someone sent food he didn't order to his house. No threats. He reported the post to Facebook and it's still up. He wants it removed and wants to know who posted it.";
+
+const AG_EX={key:"ex",tier:1,first:"Jamie",last:"Pretend",email:"jamie.pretend@example.com",phone:"+1 (555) 010-0136",issue:4,platforms:[],br:{acrsit:[0],own:[2],minor:[1]},heard:10,who:4,paid:0};
+AG_LEADS.push(AG_EX);
+AG_SAY.ex={open:"Hi, it's my first time calling. My ex posted private photos of me online, and I don't know what to do."};
+FORM_MSG.ex="Caller says her ex-boyfriend posted two private photos of her on X on Saturday, October 31, under his own account, and texted her that he'll post the rest. They broke up in September. He hasn't asked for money and hasn't threatened to hurt her. She isn't sure who owns the rights: she took some of the photos herself and he took the others. She was over 18 in all of them. A coworker saw the post and sent her the link. She hasn't seen the photos on any other site. She wants them taken down before he posts more.";
+
+const AG_F2={ex:{ask:[["When did he post them, and have you seen them anywhere besides X?","Saturday night, under his own account. We broke up in September, and I guess he's still angry. I haven't seen them anywhere else."],["Do you have a link to the post?","Yes. A coworker saw it and sent it to me. That's how I found out."]]},
+ high:{ask:[["What do the reviews say about your practice?", "That we overbill patients and use expired materials."]]},
+ medium:{ask:[["Is your company named in the article too?", "Yes. My name and my company's name, both."]]},
+ acr:{ask:[["Which sites are they on, and do you know who reposted them?", "Two free tube sites. I can send you the links. The one with my real first name has it right in the title. I don't know who reposted them."]]},
+ unq:{ask:[["What are their current demands?", "They wanted $1,000, or they'd send it to my family and all my food truck's Instagram followers."], ["Have you sent them any money?", "Yes. $300 in gift cards."]]},
+ sx:{ask:[["What are their current demands?", "$2,500 in Bitcoin, by 8 o'clock tonight."], ["Have you sent them any money?", "No, nothing."]]},
+ fs:{ask:[["What exactly did her post say?", "That I stole $1,800 in rent money from her, and that I got fired from my last job for stealing. I wasn't fired. I left on my own."]]},
+ low:{ask:[["Has anyone contacted you or come to your home because of the post?", "I've had maybe forty calls and texts from people I don't know, and somebody sent pizzas to my house. Nobody's threatened me. It's just nonstop."]]},
+ dnc:{ask:[["Is there anyone you think might have posted something?", "It's got to be someone from my old job. And then the guy downstairs moved his parking spot, and my phone's been slow, and my cousin didn't call on my birthday, so you tell me."]]}};
+AG_SAY.dnc={open:"Hi. Yeah, first time. Somebody put something about me online, and I need it gone."};
+FORM_MSG.dnc="Caller believes something about him was posted online because his coworkers and friends are treating him differently. He has searched his name and hasn't found a link, URL or screenshot, and he doesn't know who posted it. He'd like someone to find it. He didn't want to give an email address; phone only.";
+const AG_NOLINK={
+ email:["I'd rather not give that out. I don't know who can see it.","That's okay, you don't have to give it to me right now. We would need one later if you'd like a free case evaluation.","Fine. You have my number."],
+ where:["Before providing the details about what was posted can you tell me where the content is / was posted and roughly when it was posted?","I don't know. I can't find it. I've searched my name over and over. But I can tell it's out there."],
+ link:["Do you have a link, or a screenshot of anything you've seen?","No. If I had a link I wouldn't be calling you. Somebody needs to find it."],
+ offer:["Fine. Set it up.","To book it, I'll need an email address for the confirmation. Is there one you'd be comfortable using?","No. I already told you, I'm not giving that out."],
+ need:"I understand. Without an email address, I'm not able to schedule the free case evaluation. Our team would also need a link or a screenshot of what was posted before we could look into this for you.",
+ calm:["So you can't search for it for me?","I'm sorry, that isn't something our firm does. A digital investigator may be able to help you search. You could look into digital monitoring services like Digital Risk Protection to see if any of your private information is online."],
+ close:["Thank you for taking the time to speak with me about this.","If you do find a link or a screenshot, please reach back out to us. Thank you for contacting Minc Law!","Okay. I'll keep looking, then. Bye."],
+ mad:"So you're useless. What do you people even do? You're probably in on it.",
+ warn:"I understand this is frustrating, and I do want to help. I need us to keep this respectful so we can continue.",
+ mad2:"Don't tell me how to talk. You're an idiot, and so is everyone at that place.",
+ end:"I'm going to end our call now. Thank you for calling Minc Law. Take care.",
+ slack:"Hostile caller just now: Taylor Rehearsal, +1 (555) 010-0176. I gave one warning, he kept insulting me, and I ended the call. I'm setting him to Do Not Contact and tagging you on the note in HubSpot.",
+ note:{calm:"@Darcy Buxton Unqualified: no content to point to. He believes something about him was posted online because coworkers and friends are treating him differently. No link, URL or screenshot; he has searched and can't find anything. Didn't want to give an email. Offered the free case evaluation; he declined to give the email it needs. Told him to call back if he finds a link or a screenshot. Merged a duplicate: today's contact went into the one from yesterday's website chat.",
+  hostile:"@Darcy Buxton Do Not Contact: hostile. When I said we'd need an email and a link or a screenshot, he called me useless and said we're \"in on it.\" I gave one warning; he called me and the firm idiots, and I ended the call. Matter: believes something about him was posted online; no link or screenshot. Didn't want to give an email. Merged a duplicate: today's contact went into the one from yesterday's website chat."}};
+
+const AG_ONASK=Object.assign({unq:"And they're threatening to share it unless you pay, correct?",sx:"And are they threatening to share them unless you pay?"},...["ex","acr","fs","low","dnc"].map(k=>({[k]:"And this is something posted online, correct?"})));
+
+const AG_ONLINE={ex:"Yes. He put them on X, and he says he's going to post more.",low:"Yes. Anyone can see it.",fs:"Yes. It's a public post. She's telling everyone I stole from her.",dnc:"It has to be. The people I work with go quiet when I walk in, and my friends stopped calling.",high:"Yes. Someone keeps posting fake one-star reviews about my dental practice. It's hurting the business.",medium:"Yes. There's an old news article and a mugshot of me that come up when people search my name.",acr:"Yes. They're adult videos I made years ago. They're on a couple of websites, and one has my real first name.",unq:"Yes, that's right.",sx:"Yes. They say they'll send them to my boss and my family tonight.",offl:"No, nothing's online. It's all texts and things said in person."};
+
+
+
+const AG_ASK={
+ common:{"Which best describes the content?":"Would you describe the content as completely untrue, partially true and misleading, or accurate and damaging, or an opinion?","How is this impacting you or your business?":"How is this impacting you or your business? For example, recruiting concerns, financial loss, impact to your reputation?"},
+ high:{"Which platforms are involved?":"And on what platforms or websites is the content posted?","What is your main goal?":"What is your main goal? For example, legal action against who posted this, or getting the content taken down?"},
+ unq:{"What is your main goal?":"Are you looking to hire an attorney to help you with this, looking for information on how to handle it yourself, or are you unsure right now what you're looking for?","What is the situation type?":"And how did this start? For example, someone you met online, a former partner, or an email asking for Bitcoin?","Are you reaching out for yourself, your child, or for someone else?":"Are you calling for yourself, your child, or someone else?","Are you 18?":"And are you over the age of 18?"},
+ acr:{"How would you describe your situation?":"Which of these sounds most like your situation? Someone is threatening to release pictures of you, or already has. You're an active creator trying to stop piracy. Or you used to make content and want old work taken down.","Do you own the copyright or rights to the content?":"Do you own the rights to the videos? For example, did you film and post them yourself, rather than a studio or another creator?","Were you under the age of 18 when the content was produced?":"And were you under 18 when any of the videos were made?"},
+ medium:{"What is the source of the information?":"And where does this information appear? For example, a news outlet, a mugshot site, or a court website?","How is this impacting you?":"How is this impacting you? For example, your job, your business, or how you're doing personally?","What is your main goal?":"What is your main goal? For example, getting the article corrected, updated or removed, or making it harder to find?","Is the content in reference to criminal conduct?":"Is the content about a criminal charge or an arrest?","Is the case ongoing?":"Is the case still ongoing?","Has this matter been sealed or expunged?":"Has the record been sealed or expunged?"}};
+const AG_REPLY={
+ high:{"Which platforms are involved?":"Google, Yelp and Healthgrades.","When was the content originally posted?":"The first one went up in March, so this year.","Which best describes the content?":"It's completely made up. We've never had this person as a patient.","Do you know who is responsible for posting the content?":"Not really. It's an account called TruthAboutDrK, but I don't know who's behind it.","How is this impacting you or your business?":"Two job candidates have asked me about the reviews, new patient bookings are down, and it's hurting our reputation.","What is your main goal?":"I just want the reviews taken down."},
+ sx:{"What is your main goal?":"I don't know. I need this to stop.","What is the situation type?":"Someone I met on Instagram. We talked for about a week, I sent them photos, and then all of a sudden, they turned on me and started threatening me.","Are you reaching out for yourself, your child, or for someone else?":"For myself.","Are you 18?":"Yes, I'm 29."},
+ unq:{"What is your main goal?":"Honestly, I just want to know how to handle it myself. I'm not trying to hire a lawyer.","What is the situation type?":"On a dating app. We moved to Instagram and video chatted, and then they said they'd recorded it.","Are you reaching out for yourself, your child, or for someone else?":"For myself.","Are you 18?":"Yes, I'm 34."},
+ acr:{"How would you describe your situation?":"The last one. I made videos for a subscription site in college, and I stopped in 2019. I just want the old ones taken down.","Do you own the copyright or rights to the content?":"Yes. I filmed them myself and posted them on my own page.","Were you under the age of 18 when the content was produced?":"No, I was in college. I was 19 and 20."},
+ medium:{"What is the source of the information?":"A local news site, the Circle City Courier, and one of those mugshot websites.","When was the content originally posted?":"The article is from 2019. The mugshot went up around the same time.","How is this impacting you?":"It's hurting my business. A commercial client backed out of a contract last month after looking me up. And honestly, it's been stressful.","What is your main goal?":"I want the article taken down or updated, and the mugshot removed. At the very least, I want them off the first page when people search my name.","Is the content in reference to criminal conduct?":"Yes. I was arrested on a theft charge after a customer disputed a job.","Is the case ongoing?":"No. The charges were dismissed a few months later.","Has this matter been sealed or expunged?":"Yes, the record was sealed in 2023."}};
+AG_ASK.sx=AG_ASK.unq;
+
+AG_ASK.unq={...AG_ASK.sx,"What is the situation type?":"Where did you meet them?"};
+AG_ASK.fs={"Where is the content appearing?":"Is it anywhere besides Facebook?","Do you know the identity of the perpetrator?":"Did your roommate post it under her own name?","How is this impacting you?":AG_ASK.medium["How is this impacting you?"],"What outcome(s) are you primarily seeking?":AG_ASK.high["What is your main goal?"]};
+AG_REPLY.fs={"Where is the content appearing?":"No, just Facebook. It's in a public group for our town, and people keep sharing it.","When was the content originally posted?":"October 12th, so about three weeks ago.","Do you know the identity of the perpetrator?":"Yes, her own name and her own account.","Which best describes the content?":"It's completely untrue. I paid my rent every month, and I have the bank records to show it.","How is this impacting you?":"My manager asked me about it last week, and I work at a credit union. People I've known for years won't talk to me. I can barely sleep.","What outcome(s) are you primarily seeking?":"Both. I want it taken down, and I want to know if I can take her to court."};
+AG_ASK.dnc={"How is this issue impacting you?":"How is this impacting you? For example, your job, your friendships, or how you're doing personally?"};
+AG_REPLY.dnc={"How is this issue impacting you?":"My friends don't call anymore, and I'm stressed out all the time."};
+AG_ASK.low={"Where is the information posted?":"Is it anywhere besides Facebook?","Do you know who posted the content?":"Do you know who posted it? For example, someone you know personally, a business competitor, or a people search site?","What are your goals?":"What is your main goal? For example, getting the content removed, legal action against who posted this, or monitoring for your information online?","Type of exposure":"Did they post anything besides your address and phone number?"};
+AG_REPLY.low={"Where is the information posted?":"Not that I know of. Just our neighborhood group.","Do you know who posted the content?":"No idea. It's a brand-new account with no real name on it.","What are your goals?":"I want it taken down as fast as possible. And if I can find out who did it, I want to know if I can take legal action.","Type of exposure":"No. Just my home address and my cell number."};
+AG_ASK.ex={"How would you describe your situation?":"So he's already posted some, and he's threatening to post more, correct?","Do you own the copyright or rights to the content?":"Do you own the rights to the photos? For example, did you take them yourself, or did someone else?","Were you under the age of 18 when the content was produced?":"And were you under 18 when any of the photos were taken?"};
+AG_REPLY.ex={"How would you describe your situation?":"Yes. He's posted two, and he texted me that he'll post the rest.","Do you own the copyright or rights to the content?":"I'm not sure. I took some of them myself, and he took the others.","Were you under the age of 18 when the content was produced?":"No. I was 30."};
+
+const AG_NOTEXT={ex:["Are you dealing with someone who is threatening to release private content about you in exchange for money or gift cards?","No, he hasn't asked for money."]};
+const agAsk=(L,q)=>(AG_ASK[L.key]||{})[q]||AG_ASK.common[q]||q;
+const agRep=(L,x)=>AG.minor&&agMinorOK(L)&&x.q==="Are you 18?"?"No. I'm 16.":(AG_REPLY[L.key]||{})[x.q]||agAns(x);
+
+const AG_MORE={ex:["He hasn't threatened to hurt me or anything like that. I just don't know when he'll post the rest, and I can't stop checking my phone. I want them taken down before he does.","Okay. Thank you."],low:["It went up last Thursday, after an argument in the group about the dog park. I reported it to Facebook, and it's still up.","Okay. Thank you."],fs:["It's been shared about 40 times, and I handle money for a living. I'm scared I'll lose my job. That's why I'm calling now.","Okay, thank you."],dnc:["Just find it. That's your job, isn't it?","Fine."],high:["Another one went up last week, so it isn't stopping. That's really why I'm calling now.","Okay, thank you."],medium:["I emailed the paper last year and asked them to take it down. They never answered.","Okay, sounds good."],sx:["They sent me a list of my followers, and they keep messaging me every few minutes. I just need someone to tell me what to do.","Okay. Thank you."],unq:["They wanted more after that, so I stopped answering and blocked them. I haven't heard anything since, but I'm scared it'll start again.","Okay. Thank you."],acr:["I'm starting a teaching job in January, and I'm scared a parent or someone at the school will find them. That's why I'm calling now.","Okay. Thank you."]};
+const AG_HEARD_SAY={0:"On Google, I think.",10:"On TikTok. I saw one of your videos about this.",1:"I asked ChatGPT who handles this kind of thing, and it suggested you.",11:"On Reddit. Someone in a thread about this recommended you."};
+
+const AG_COMFORT={ex:["I'm so sorry you're dealing with this. You've called the right place, and I'm going to help you get to the next step.","Okay. Thank you."],sx:["I'm so sorry you're dealing with this. You've called the right place, and I'm going to help you get to the next step.","Okay. Thank you."],unq:["I'm so sorry you're dealing with this. You've called the right place, and I'm going to help you get to the next step.","Okay. Thank you."]};
+
+const AG_HEARD_BY={fs:"My cousin's a lawyer. She doesn't handle this kind of thing, so she gave me your name.",sx:"I found one of your videos about this on YouTube.",unq:"I searched Google for what to do about this, and you came up."};
+const AG_WHO_SAY={unq:["And you own the food truck, correct?","Yes, it's my business."],high:["And you're a licensed doctor, correct?","Yes, that's right."],medium:["And you own the company, correct?","Yes, I own it. It's a heating and cooling company."]};
+
+const AG_WHO_ASK={ex:["Would you describe yourself as an elected official, or public figure? Are you a licensed professional such as a doctor, attorney, or CPA? Are you a business owner or CEO?","No, none of those. I work the front desk at a hotel."],low:["Would you describe yourself as an elected official, or public figure? Are you a licensed professional such as a doctor, attorney, or CPA? Are you a business owner or CEO?","No, none of that. I drive a delivery truck."],fs:["Would you describe yourself as an elected official, or public figure? Are you a licensed professional such as a doctor, attorney, or CPA? Are you a business owner or CEO?","No, none of those. I'm just a regular person."],dnc:["Would you describe yourself as an elected official, or public figure? Are you a licensed professional such as a doctor, attorney, or CPA? Are you a business owner or CEO?","No. I'm just a regular person."],sx:["Would you describe yourself as an elected official, or public figure? Are you a licensed professional such as a doctor, attorney, or CPA? Are you a business owner or CEO?","No, none of those."],acr:["Would you describe yourself as an elected official, or public figure? Are you a licensed professional such as a doctor, attorney, or CPA? Are you a business owner or CEO?","No, none of those. I'm just a private person."]};
+
+const AG_CONSULT_SAY={ex:"Yes. I just want to know what I can do about this.",dnc:"If that's what it takes to find it, yes.",sx:"Yes. Whatever it takes. I just need this to stop.",acr:"Yes, I'd be open to that, if it's the right next step."};
+
+const AG_COST={
+ high:{first:["I understand. Every matter starts with a free case evaluation with our intake team, and they'll explain any potential costs for your situation. If an attorney consultation is recommended, those begin at $500, but you don't need to decide that now. I just need to get some basic information from you to see how we can be the best help to you. Do you have a few minutes?","Oh, okay. Yes, I do."]},
+ medium:{ask:["Maybe. What's the whole thing going to cost me, though? Getting the article and the mugshot taken care of?","That's something our Intake Specialist will go over with you. During the free case evaluation, they'll review the details, outline your options, and explain any potential costs."],
+  push:["Can you at least give me a ballpark?","I only have the price for the consultation, and I don't want to guess at the rest. There's no obligation: you decide whether to book the consultation after your free evaluation. If we're the right choice for you, is that something you'd be interested in?","That's fair. Yes, I would."]}};
+const AG_PRO={ex:["she","her"],fs:["she","her"],acr:["she","her"],high:["she","her"],medium:["he","him"],sx:["he","him"]};
+const AG_RT={
+ ex:{ask:"Will he find out that I called you?",hold:"Okay. Thank you.",recap:"She's calling about private photos her ex-boyfriend posted online. He put two on X on Saturday, under his own account, and texted her that he'll post the rest. He hasn't asked for money. She was over 18 in all of them. She isn't sure who owns the rights: she took some of the photos and he took the others. A coworker has already seen the post and sent her the link, and she wants the photos down before he posts more. She also asked whether he'd find out that she called.",thanks:"Thank you so much.",back:"Oh. Okay. Can it still be today?",same:"As soon as you can. I took today off.",late:"As early as you can tomorrow. I don't start work until noon.",bye:"Okay. Thank you. Bye."},
+ fs:{ask:"Do I have a case? Can I sue her for this?",hold:"Okay. Thank you.",recap:"She's calling about false statements in a public Facebook group. On October 12, her former roommate posted that she stole $1,800 in rent money and was fired from a job for stealing. She says neither is true and has bank records. She knows who posted it. She works at a credit union, her manager has already asked her about it, and she wants it taken down. She also asked whether she has a case.",thanks:"Thank you so much.",back:"Oh, okay. That's fine.",same:"One o'clock would be good. That's my lunch break.",late:"Tomorrow morning, around nine-thirty, if that's open. I don't go in until noon.",bye:"Thank you. Bye."},
+ acr:{ask:"Would my name be on any takedown notices? I really don't want my real name anywhere near this.",hold:"Okay, sure.",recap:"She's calling about old adult content of hers, reposted on two free video sites. She made the videos for a paid subscription site in college, stopped in 2019, and one now has her real first name in the title. She owns the rights, she was over 18, and she wants them taken down. She starts a teaching job in January. She also asked whether her name would be on any takedown notices.",thanks:"Thank you.",back:"Oh, okay. That's fine.",same:"This afternoon, around 3:30, if that's open. I'm substitute teaching until then.",late:"Tomorrow around 3:30. I'm substitute teaching until then.",bye:"Okay. Thank you. Bye."},
+ high:{hold:"Okay, sure.",recap:"She's calling about fake one-star reviews of her dental practice on Google, Yelp and Healthgrades. Since March, an anonymous account has been posting that the practice overbills and uses expired materials. She's a licensed dentist, and it's already affecting hiring and new patient bookings. She also asked how much we charge.",thanks:"Thank you so much.",back:"Oh, okay. Sure, that's fine.",same:"Later this morning works. I'm at the office all day.",late:"Tomorrow morning is fine. Early, if you can, before my first patient.",bye:"Thank you. Bye."},
+ sx:{hold:"Okay. Thank you.",recap:"He's calling about sextortion. Someone he met on Instagram has private photos and says they'll send them to his boss and his family at 8 tonight unless he pays $2,500 in Bitcoin. He hasn't paid. He wants it to stop and doesn't know what to do.",thanks:"Thank you so much.",back:"Oh. Okay. Can it be soon? They said 8 tonight.",same:"As soon as possible, please. Anytime today.",late:"First thing tomorrow, please. As early as you have.",bye:"Thank you. Bye.",wait:"Okay. I haven't sent them anything. I'll block them and file that report."},
+ medium:{hold:"Sure, no problem.",recap:"He's calling about a 2019 news article on the Circle City Courier and a mugshot site. He was arrested on a theft charge after a customer dispute; the charges were dismissed and the record was sealed in 2023, but both still come up first when people search his name. He owns a heating and cooling company, and a commercial client backed out of a contract last month after looking him up. He also asked what the whole thing would cost.",thanks:"Great, thank you.",back:"That's okay. Sure.",same:"This afternoon would be best. I'm on job sites all morning.",late:"Tomorrow afternoon, after one, if that's open.",bye:"Thanks. Bye."}};
+const AG_RATE={ex:"Medium Priority",dnc:"Low Priority",sx:"High Priority",high:"High Priority",medium:"Medium Priority",acr:"Medium Priority",fs:"High Priority",low:"Low Priority",unq:"Unqualified (Financial Restriction)",offl:"Unqualified"};
+const AG_RECAP={low:"his home address and cell number were posted in a neighborhood Facebook group last Thursday by an account he doesn't recognize; strangers have been calling and texting him since",sx:"sextortion: private photos and a $2,500 Bitcoin demand, with a deadline of 8 PM tonight; he hasn't paid",high:"attacks on her dental practice: fake one-star reviews on Google, Yelp and Healthgrades since March, same anonymous account on all three",medium:"a 2019 news article and a mugshot site about a dismissed theft charge that was sealed in 2023",acr:"old adult content reposted on two free video sites, one with her real first name",unq:"sextortion: a recorded video chat and a $1,000 demand, $300 already sent in gift cards"};
+
+const AG_DATE={ex:{none:["Tuesday, November 3, 2026","11:00 AM - 11:15 AM"],late:["Wednesday, November 4, 2026","9:00 AM - 9:15 AM"]},fs:{none:["Tuesday, November 3, 2026","1:00 PM - 1:15 PM"],late:["Wednesday, November 4, 2026","9:30 AM - 9:45 AM"]},acr:{none:["Tuesday, November 3, 2026","3:30 PM - 3:45 PM"],late:["Wednesday, November 4, 2026","3:30 PM - 3:45 PM"]},sx:{none:["Tuesday, November 3, 2026","10:30 AM - 10:45 AM"],late:["Wednesday, November 4, 2026","9:00 AM - 9:15 AM"]},high:{none:["Tuesday, November 3, 2026","11:30 AM - 11:45 AM"],late:["Wednesday, November 4, 2026","9:00 AM - 9:15 AM"]},medium:{none:["Tuesday, November 3, 2026","2:00 PM - 2:15 PM"],late:["Wednesday, November 4, 2026","1:00 PM - 1:15 PM"]}};
+const AG_PRACTICED=new Set();
+
+
+
+
+const AG_SHOWN=15;
+
+const AG_LEVELS=[
+ ["easy","Easy","Follow the script and send the call to the right place.",["high","xcl","xin","xct","xan","xsl"]],
+ ["mid","Medium","One extra thing to handle, like a hard question or a kind no.",["offl","medium","acr","low","fs"]],
+ ["hard","Difficult","Upset, hesitant or uncooperative callers, and harder decisions.",["ex","unq","dnc","sx"]]];
+const AG_SEQ=AG_LEVELS.flatMap(l=>l[3].map(k=>AG_LEADS.findIndex(x=>x.key===k)));
+const AG_LVL=k=>AG_LEVELS.find(l=>l[3].includes(k))[0];
+
+const AG_PATHS={ex:[["pick","The intake team picks up"],["none","No one picks up"],["late","After hours"]],low:[["book","He picks a time"],["msg","He can't pick a time"]],dnc:[["calm","He stays calm"],["hostile","He turns hostile"]],sx:[["minor","Under 18"],["pick","The intake team picks up"],["none","No one picks up"],["late","After hours"]],high:[["pick","The intake team picks up"],["none","No one picks up"],["late","After hours"]],medium:[["pick","The intake team picks up"],["none","No one picks up"],["late","After hours"]],acr:[["pick","The intake team picks up"],["none","No one picks up"],["late","After hours"]],fs:[["pick","The intake team picks up"],["none","No one picks up"],["late","After hours"],["nopay","She says no to the paid consult"]],unq:[["minor","Under 18"],["budget","It's the money"],["info","He wants to handle it himself"]]};
+AG_XF.forEach(x=>{if(!x.msgOnly)AG_PATHS[x.key]=[["pick",x.T.first+" picks up"],["none",x.T.first+" doesn't pick up"]];});
+
+const AG_UFR={
+ why:"May I ask why you are not looking to proceed with the free case evaluation?",
+ money:"I understand. We strive to be honest and upfront regarding our services and costs. If legal representation isn't in your budget today, we recommend looking into your local legal aid society to see if there are any attorneys looking to take on Pro Bono or contingency matters. You can also look into online monitoring services like Digital Risk Protection or Online Reputation Management. You'll receive an email with more info about those options as well.",
+ info:"I understand. Our Intake specialist can still give you general guidance, answer basic questions, and go over possible options and costs for your matter, including other resources like your local legal aid society or bar association.",
+ again:"There's no obligation to hire a lawyer after the evaluation. Do you want to schedule a time to speak with an intake specialist about this?",
+ guide:["In the meantime, attorneys and the FBI recommend not paying these individuals; it only makes things worse. Block them and stop all contact. You can also report it to the FBI's IC3. If you search \"IC3 report,\" it comes right up.","Okay. I already blocked them. I'll file that report."],
+ close:["I understand that you don\u2019t want to proceed with the next step in our Intake process today. If you change your mind, you're welcome to reach back out to us, and you can let the agent know to look up your information so we can pick up where we left off. Thank you so much for reaching out to Minc Law. Take care.","Okay. Thank you."]};
+
+const AG_LOW={
+ bookSay:"Thursday works. I'm off that day, so one o'clock, if that's open.",
+ msgSay:"I'm on my delivery route all week, and I never know when I'll get a break. Could someone just call me?",
+ best:"Weekdays after four, once my route's done. I'm on Eastern time.",
+ bestNote:"Weekdays after 4:00 PM Eastern",
+ backSay:"weekdays after 4:00 PM Eastern",
+ ask:"Can you find out who posted it?",
+ askNote:"Can we find out who posted it?",
+ signals:"Low. Doxxing. Calls and texts from strangers since the post; no threats.",
+ bye:"Okay. Thank you. Bye."};
+const agPath=()=>agL()&&agL().ufr?"nopay":AG.minor&&agMinorOK(agL())?"minor":agL()&&agL().key==="unq"?AG.obj:AG.tr==="late"?"late":AG.ans==="pick"&&AG.fill.xfer?"pick":AG.ans==="none"?"none":AG.tr;
+
+
+const AG_PAGES_FULL=[["answer","Answer the call"],["f0","Form page 1: who's calling, and is it online?"],["f1","Form page 2: the matter"],["f2","Form page 3: what happened"],["f3","Form page 4: how they found us"],["f4","Form page 5: the consult question, then Submit"],["route","Route the lead"],["dup","Search HubSpot for duplicates"],["finish","Finish the call: check HubSpot"]];
+const AG_PAGES_OFFL=[["answer","Answer the call"],["f0","Form page 1: who's calling, and is it online?"],["disq","Disqualify kindly, then Submit"],["dup","Search HubSpot for duplicates"],["finish","Finish the call: check HubSpot"]];
+const AG_PAGES_XFER=[["answer","Answer the call"],["who","Find out who they need"],["route","Transfer or take a message"]];
+const AG_PAGES_MSG=[["answer","Answer the call"],["who","Find out who they need and take a message"]];
+let AG={lead:0,page:0,fill:{},sel:{},tr:"",obj:"",bk:{},checks:{},done:{},need:[],call:0,ans:"",bkd:null,xrow:"",xwho:""};
+
+const agL=()=>{const L=AG_LEADS[AG.lead];return L&&AG.nopay&&L.key==="fs"?{...L,paid:1,ufr:1,tier:3}:L;};
+const agUfr=L=>L.key==="unq"||!!L.ufr, agRate=L=>L.ufr?AG_RATE.unq:AG_RATE[L.key];
+const AG_PAGES_MINOR=[["answer","Answer the call"],["f0","Form page 1: who's calling, and is it online?"],["f1","Form page 2: the matter"],["minor","Under 18: guidance and resources, then Submit"],["dup","Search HubSpot for duplicates"],["finish","Finish the call: check HubSpot"]];
+const agMinorOK=L=>!!L&&L.issue===3&&!L.xfer;
+const agPages=()=>{const L=agL();return L&&L.xfer?(L.msgOnly?AG_PAGES_MSG:AG_PAGES_XFER):L&&L.key==="offl"?AG_PAGES_OFFL:AG.minor&&agMinorOK(L)?AG_PAGES_MINOR:AG_PAGES_FULL;};
+
+const agYou=(t,who)=>`<div class="ag-line"><span class="ag-who">${esc(who||"You")}</span><div>“${esc(t)}”</div></div>`;
+const agAns=f=>f.t==="text"||f.t==="area"?String(f.v||""):(f.v||[]).map(i=>f.o[i]).join(", ");
+const agQs=(L,pi)=>{const p=agFormPages(L)[pi];return p?p.fields.flatMap(x=>x.row?x.row:[x]).filter(x=>x.t!=="info"&&x.q):[];};
+const agCaller=t=>`<div class="ag-line caller"><span class="ag-who">Caller</span><div>“${esc(t)}”</div></div>`;
+
+function agFormPages(L){
+  const F=buildForm(L);
+  if(L.noEmail) F[0].fields[1].cta="Click to type his phone number @call.com";
+  if(L.key==="offl"){F[0].fields[3].v=[1];F[0].fields=F[0].fields.slice(0,4);}
+  if(AG.minor&&agMinorOK(L)){const a=F[1].fields.find(x=>x.q==="Are you 18?");if(a)a.v=[1];}
+  if(F[4]){F[4].consult=F[4].fields[0].v;F[4].fields=[F[4].fields[1],{q:"Do you consent to receive text messages?",req:1,hint:"Message and data rates may apply. Message frequency varies. Reply STOP to opt out.",t:"r",o:["Yes","No"],v:[0]}];}
+  return F;
+}
+
+const agFree=L=>!!L&&AG_LVL(L.key)!=="easy";
+const AG_HINT={dnc:{p0f4:"He can't say what was posted, so none of the specific issues fit."},fs:{p3f0:"Who gave Morgan our name, and what does that person do?"}};
+function agPickNote(f,key,sel,done,asked){
+  if(!sel.length||done) return "";
+  const n=agL().first, bad=sel.filter(i=>!f.v.includes(i));
+  if(!asked&&bad.length) return `<p class="ag-note ag-bad" role="status">You haven't asked ${esc(n)} this yet. Finish the questions above it first.</p>`;
+  if(bad.length) return `<p class="ag-note ag-bad" role="status">${bad.map(i=>`“${esc(f.o[i])}”`).join(" and ")} ${bad.length>1?"don't":"doesn't"} match what ${esc(n)} said. ${esc((AG_HINT[agL().key]||{})[key]||"Check the script, then pick again.")}${f.t==="c"?" Click it again to clear it.":""}</p>`;
+  return `<p class="ag-note ag-ok" role="status">Right so far. There's more in what ${esc(n)} said.</p>`;
+}
+function agField(f,key){
+  if(f.row) return `<div class="frow">${f.row.map((x,i)=>agField(x,key+"r"+i)).join("")}</div>`;
+  let h=`<div class="fq"><div class="fq-q">${esc(f.q)}${f.req?' <span class="req">*</span>':""}</div>`;
+  if(f.hint) h+=`<div class="fq-hint">${esc(f.hint)}</div>`;
+  if(f.t==="text"||f.t==="area"){AG.need.push(key);h+=AG.fill[key]?`<div class="fbox">${esc(f.v)}</div>`:`<button type="button" class="fbox ag-fbox${f.t==="area"?" ag-area":""}" data-agfill="${esc(key)}">${f.cta?esc(f.cta):`Click to type what ${esc(agL().first)} says`}</button>`;}
+  else if(f.t==="info") h+=`<p class="fq-info">${esc(f.v)}</p>`;
+  else{const free=agFree(agL()),asked=AG.need.every(k=>AG.fill[k]),lock=free&&!!AG.fill.submit;AG.need.push(key);const sel=AG.sel[key]||[];const done=f.v.every(i=>sel.includes(i))&&(!free||sel.length===f.v.length);if(done)AG.fill[key]=true;else if(free)delete AG.fill[key];
+    h+=f.o.map((o,i)=>{const ok=f.v.includes(i),on=sel.includes(i);return free?`<button type="button" class="opt${on?" on":""}${on&&!ok?" bad":""}" aria-pressed="${on}" ${lock?"disabled":`data-agopt="${esc(key)}|${i}|${f.t}"`}><span class="mark ${f.t}" aria-hidden="true"></span><span>${esc(o)}</span></button>`:`<button type="button" class="opt${on?" on":""}${ok?"":" off"}" ${ok?`data-agopt="${esc(key)}|${i}|${f.t}"`:`disabled aria-disabled="true" title="Not ${esc(agL().first)}'s answer"`}><span class="mark ${f.t}" aria-hidden="true"></span><span>${esc(o)}</span></button>`}).join("");
+    if(free)h+=agPickNote(f,key,sel,done,asked);}
+  return h+"</div>";
+}
+function agFormPage(L,pi,extra){
+  const F=agFormPages(L), p=F[pi], total=5;
+  const fields=p.fields.map((f,i)=>agField(f,"p"+pi+"f"+i)).join("");
+  const ready=AG.need.every(k=>AG.fill[k]);
+  const nav=L.key==="offl"?"":`<div class="form-nav"><button class="btn" data-agpage="${AG.page-1}" ${pi===0?"disabled":""}>Previous</button>${p.submit?`<button class="btn" data-agfill="submit" ${ready&&!AG.fill.submit?"":"disabled"}>${AG.fill.submit?"Submitted":"Submit"}</button>`:`<button class="btn" data-agpage="${AG.page+1}" ${ready?"":"disabled"}>Next</button>`}</div>`;
+  return `<div class="form ag-form" id="exform"><div class="vf-title">Virtual Intake Form</div><div class="form-top"><span>Page ${pi+1} of ${total}</span><span>minclaw.com/virtual-intake-form</span></div>
+   <div class="bar"><i style="width:${Math.round((pi+1)/total*100)}%"></i></div>${fields}${extra||""}${nav}</div>`;
+}
+
+function agRatingScreen(L,hl){
+  const k=L.key, recon="", on=v=>hl===v?' class="ag-hl"':"";
+  const link=`<p><span class="pscr-link">Meeting Scheduler Link</span> <span class="ag-dim">(Microsoft Bookings: Free Case Evaluation with an Intake Specialist)</span></p>`;
+  if(k==="high"||k==="sx"||(k==="fs"&&!L.ufr)) return `<div class="pscr"><div class="pscr-t">HIGH PRIORITY</div><div class="pscr-own">Contact Owner: McKenzie Price</div>
+   <div class="pscr-h">DURING BUSINESS HOURS</div>${HIGH_SCRIPT.map(x=>`<p>${esc(x)}</p>`).join("")}
+   <p><b>Transfer the PNC to:</b> <span class="pscr-blank">intake's number</span></p>
+   <div class="pscr-h">AFTER HOURS</div><p><b>Schedule a free case evaluation with an intake specialist</b></p>${link}</div>`;
+  
+  if(k==="medium"||k==="acr"||k==="ex") return `<div class="pscr"><div class="pscr-t">MEDIUM PRIORITY</div><div class="pscr-own">Contact Owner: McKenzie Price</div>
+   <div class="pscr-h">DURING BUSINESS HOURS</div>${HIGH_SCRIPT.map(x=>`<p>${esc(x)}</p>`).join("")}
+   <p><b>Transfer the PNC to:</b> <span class="pscr-blank">intake's number</span></p>
+   <div class="pscr-h">AFTER HOURS</div><p><b>Schedule a free case evaluation with an intake specialist</b></p>${link}</div>`;
+  if(k==="low"||k==="dnc") return `<div class="pscr pscr-obs"><div class="pscr-t">LOW PRIORITY</div><div class="pscr-own">Contact Owner: McKenzie Price</div>
+   <div class="pscr-h">SCHEDULE WITHIN 72 BUSINESS HOURS, OR TAKE A MESSAGE</div><p>Based on what you've shared, the next step is a free case evaluation with one of our Intake Specialists. They'll go over your situation in more detail and talk through your options. What day and time works best for you?</p>${link}
+   <p><b>If the caller can't book right now:</b> take a message for the intake team (name, phone, email, best time to reach them, a one- or two-sentence summary, the rating, anything they asked).</p>${recon}</div>`;
+  if(agUfr(L)) return `<div class="pscr pscr-obs" style="border-left-color:#e07b2a"><div class="pscr-t">${AG.obj==="info"?"CONNECTED - NOT ENGAGED":"UNQUALIFIED (FINANCIAL RESTRICTION)"}</div><div class="pscr-own">${AG.obj==="info"?"Lead Status: Connected - Not Engaged (Objection Reason: Looking for direction or guidance only). The form set Unqualified (Financial Restriction) when the caller said No to a paid attorney consultation; change it, since they're just researching.":"The caller said No to a paid attorney consultation, so the form set Lead Status to Unqualified (Financial Restriction). Keep it for a budget concern; change it to Connected - Not Engaged if they're just researching."}</div>
+   <div class="pscr-h">HANDLE THE OBJECTION ONCE</div><p${on("budget")}><b>Budget concern:</b> if legal representation isn't in their budget today, recommend the local legal aid society, and mention online monitoring services like Digital Risk Protection or Online Reputation Management, with more info coming by email.</p><p${on("info")}><b>Just researching:</b> the free case evaluation is a good place to get general guidance, with no obligation. Try once more. If they still say no, change Lead Status to Connected - Not Engaged, Objection Reason: Looking for direction or guidance only.</p>
+   <div class="pscr-h">CALL CLOSEOUT</div><p>Thank the caller and invite them to call back Monday to Friday, 8 AM to 5 PM ET. Update all contact properties in HubSpot and leave a clear note on why they didn't proceed.</p>${recon}</div>`;
+  return `<div class="pscr pscr-none" style="border-left-color:#c43d3d"><div class="pscr-t">UNQUALIFIED</div><div class="pscr-own">Lead Status set to Unqualified: not an online matter.</div>
+   <p>Minc Law focuses only on internet defamation, online content, and extortion matters. Refer the caller to their local bar association or avvo.com.</p><p>Check that the HubSpot Lead Status is Unqualified, and add a one-line note with the reason.</p>${recon}</div>`;
+}
+
+
+const AG_TAKEN={"ex:none":["10:30 AM"],"medium:none":["1:00 PM","1:30 PM","2:30 PM","3:00 PM","3:30 PM"],"medium:late":["1:30 PM","2:00 PM","2:30 PM","3:00 PM","3:30 PM"]};
+const AG_CLOSED=[26,27];
+function agBookPage(L){
+  const d=AG.bkd||BOOKED[L.key]||BOOKED.medium, day=+d[0].match(/ (\d+),/)[1], slot=d[1].split(" - ")[0], B=AG.bk;
+  const free=agFree(L), bk=!!AG.fill.book, late=AG.tr==="late", low=L.key==="low";
+  const openDay=n=>{const w=(n-1)%7;return n>=3&&w!==0&&w!==6&&!AG_CLOSED.includes(n);}, taken=AG_TAKEN[L.key+":"+(late?"late":"none")]||[];
+  const openTime=t=>!taken.includes(t)&&!(day===3&&["9:00 AM","9:30 AM","10:00 AM"].includes(t));
+  const cal=`<div class="bk-cal">${["S","M","T","W","T","F","S"].map(x=>`<span class="bk-dow">${x}</span>`).join("")}${[...Array(30)].map((_,i)=>{const n=i+1,ok=n===day;return free?`<button type="button" class="${B.day&&ok?"on":!B.day&&B.wd===n?"no":openDay(n)?"":"off"}" ${openDay(n)&&!bk?`data-agbk="day|${n}" aria-label="November ${n}"`:"disabled"}>${n}</button>`:`<button type="button" class="${B.day?(ok?"on":"off"):ok?"":"off"}" ${ok?'data-agbk="day"':"disabled"}>${n}</button>`}).join("")}</div>${free&&!B.day&&B.wd?`<p class="ag-note ag-bad" role="status">${low?(B.wd<day?`${esc(L.first)} asked for another day. Check the script.`:"Not that day. Check what "+esc(L.first)+" asked for, and keep a Low call within 72 business hours."):late?(B.wd===3?"The intake team has left for today. After hours, book the next business day.":"That's too far out. After hours, book the next business day."):"That's too far out. When no one picks up during business hours, book the same day."}</p>`:""}`;
+  const times=`<div class="bk-times">${["9:00 AM","9:30 AM","10:00 AM","10:30 AM","11:00 AM","11:30 AM","1:00 PM","1:30 PM","2:00 PM","2:30 PM","3:00 PM","3:30 PM"].map(t=>{const ok=t===slot;return free?`<button type="button" class="${B.time&&ok?"on":!B.time&&B.wt===t?"no":openTime(t)?"":"off"}" ${openTime(t)&&B.day&&!bk?`data-agbk="time|${t}"`:"disabled"}>${t}</button>`:`<button type="button" class="${B.time&&ok?"on":ok?"":"off"}" ${ok&&B.day?'data-agbk="time"':"disabled"}>${t}</button>`}).join("")}</div>${free&&B.day&&!B.time?(B.wt?`<p class="ag-note ag-bad" role="status">${esc(B.wt)} isn't the best fit. Check what time ${esc(L.first)} asked for.</p>`:`<div class="ag-dim" style="margin-top:6px;font-size:12px">Grayed-out times aren't available.</div>`):""}`;
+  const inp=(l,v,req)=>`<label>${l}${req?" *":""}<input value="${B.det?esc(v):""}" placeholder="${esc(l)}" readonly></label>`;
+  return `<div class="bk-page ag-bk">
+   <div class="bk-title">Free Case Evaluation with an Intake Specialist</div>
+   <div class="bk-svc"><div><b>Free Phone Case Evaluation</b><div class="bk-sub">Grab some time with us for an appointment. <span class="act-link">Read more</span></div><div class="bk-sub">Free · 15 minutes</div></div><span class="bk-check">✓</span></div>
+   <div class="bk-k">Select staff (optional)</div><div class="bk-sel">McKenzie Price ▾</div>
+   <div class="bk-two"><div><div class="bk-k">Date</div><div class="bk-month">‹ November 2026 ›</div>${cal}</div>
+    <div><div class="bk-k">Time</div>${times}<div class="bk-sub" style="margin-top:6px">All times are in (UTC-05:00) Eastern Time (US &amp; Canada)</div></div></div>
+   <div class="bk-k">Add your details</div>
+   ${B.det?"":`<button type="button" class="ag-fbox ag-bkdet" data-agbk="det">Click to enter ${esc(L.first)}'s name, email and phone exactly as they are in HubSpot</button>`}
+   <div class="bk-form">${inp("First and last name",L.first+" "+L.last,1)}${inp("Add any special requests","")}${inp("Email",L.email,1)}${inp("Address","")}${inp("Phone number",L.phone,1)}</div>
+   <div style="text-align:center;margin-top:12px"><button type="button" class="btn bk-book${B.day&&B.time&&B.det&&!AG.fill.book?" pulse":""}" data-agfill="book" ${B.day&&B.time&&B.det&&!AG.fill.book?"":"disabled"}>${AG.fill.book?"Booked":"Book"}</button></div>
+   <div class="bk-foot">The Policies and Practices of Free Case Evaluation with an Intake Specialist apply to the use of your data<br>Powered by <span class="act-link">Microsoft Bookings</span></div></div>`;
+}
+function agBody(){
+  const L=agL(), P=agPages(), pg=P[AG.page][0], S=L?AG_SAY[L.key]:null;
+  let h="";
+  if(pg==="answer"){
+    h+=`<h2>Answer the call</h2>
+    <div class="ag-sh" style="margin-top:14px" id="agPickH">Pick a caller to practice with, by difficulty</div><div class="ag-leads ag-lvls">${AG_LEVELS.map(([c,t,d,ks])=>`<div class="ag-lvl ${c}" role="group" aria-labelledby="agLvl-${c}"><div class="ag-lvl-h" id="agLvl-${c}"><b>${t}</b><small>${d}</small></div><div class="ag-lvl-b">${ks.map(k=>{const i=AG_LEADS.findIndex(x=>x.key===k),x=AG_LEADS[i];return `<button type="button" class="ag-lead" data-aglead="${i}" aria-pressed="${i===AG.lead}"><b>${esc(x.first+" "+x.last)}</b></button>`;}).join("")}</div></div>`).join("")}</div>
+    <div class="ag-rc"><div class="ag-rc-h"><span class="ag-rc-dot"></span>RingCentral · Incoming call · Intake line${L&&L.xfer?"":" (Option 1)"}</div><div class="ag-rc-b"><b>${L?esc(L.phone):"+1 (555) 010-0000"}</b><span>${L?esc(L.first+" "+L.last):"Unknown caller"}</span></div></div>
+    <details class="ag-tips"><summary>Tips for the first 30 seconds</summary><ul><li>Smile when you speak; it comes through on the phone.</li><li>Speak slowly and clearly. Many callers are upset or nervous.</li><li>Get the caller's name, phone number and email early, and confirm the spelling. If the call drops, the team can still reach them.</li></ul></details>
+    <div class="ag-script"><div class="ag-sh">Opening script</div>${agYou("Thank you for calling Minc Law. My name is [Your Name] and I am an Intake agent with the firm. Do you have an existing matter with us or is this your first time calling?")}${L?agCaller(S.open):""}${L?agXRow(L):""}${L&&!L.xfer&&AG.fill.xrow?`<div class="ag-sh" style="margin-top:16px">If it's their first time</div>${((AG_COST[L.key]||{}).first||["I understand. I just need to get some basic information from you to see how we can be the best help to you. Do you have a few minutes?","Yes, I do."]).map((t,i)=>i?agCaller(t):agYou(t)).join("")}`:""}</div>
+    ${L?agDo():""}`;
+  }
+  if(pg==="f0"){
+    const offl=L.key==="offl";
+    h+=`<h2>Form page 1: who's calling, and is it online?</h2>
+    <div class="ag-split">${agFormPage(L,0)}
+     <div><h3 class="side-h">Script</h3><div class="ag-script"><div class="ag-sh">Say</div>${agYou("Let's start off by getting some contact information from you in case we get disconnected then I will ask you for some basic information about your issue.")}${agCaller("Okay.")}${agYou("What is your name?")}${agCaller(`It's ${L.first} ${L.last}, that's ${L.last.toUpperCase().split("").join("-")}.`)}${agYou("Best phone number to reach you at?")}${agCaller(`It's ${L.phone}.`)}${agYou("Email?")}${L.noEmail?`${agCaller(AG_NOLINK.email[0])}${agYou(AG_NOLINK.email[1])}${agCaller(AG_NOLINK.email[2])}<p class="ag-note" style="margin-top:10px"><b>In the Email box:</b> type his phone number @call.com. Every caller needs a different one, or HubSpot merges them into one contact.</p></div>`:`${agCaller(`It's ${L.email}.`)}<div class="ag-sh" style="margin-top:16px">Repeat the email back</div>${agYou(`${L.email}?`)}${agCaller("Yes, that's right.")}</div>`}
+      ${["p0f0r0","p0f0r1","p0f1","p0f2"].every(k=>AG.fill[k])?`<div class="ag-script"><div class="ag-sh">Then</div>${agYou(AG_ONASK[L.key]||"Is this related to something online, for example someone posting false information, harmful content or trying to extort you?")}${agCaller(AG_ONLINE[L.key]||ISSUES[L.issue])}</div>`:""}
+      ${offl?`${AG.fill.p0f3?`<div class="ag-script"><div class="ag-sh">A No isn't the end yet: confirm, then check for extortion</div>${agYou("Just to confirm your matter is not regarding something harmful that has been posted online?")}${agCaller(S.confirm)}${agYou("Are you dealing with someone who is threatening to release private content about you in exchange for money or gift cards?")}${agCaller(S.extort)}</div>`:""}`
+      :`${AG.fill.p0f3&&AG_COMFORT[L.key]?`<div class="ag-script"><div class="ag-sh">Then</div>${agYou(AG_COMFORT[L.key][0])}${agCaller(AG_COMFORT[L.key][1])}</div>${AG_NOTEXT[L.key]?`<div class="ag-script"><div class="ag-sh">Check for extortion before you pick the issue</div>${agYou(AG_NOTEXT[L.key][0])}${agCaller(AG_NOTEXT[L.key][1])}<p class="ag-note" style="margin-top:10px">${AG.fill.p0f4?`<b>No demand for money:</b> “${esc(ISSUES[4])}.” If the caller says yes, it's sextortion.`:"If the caller says yes, it's sextortion."}</p></div>`:""}`:""}`}</div></div>
+    ${offl?`<div class="next"><div class="next-h">Next</div><button class="choice primary" data-agpage="2" ${AG.need.every(k=>AG.fill[k])?"":"disabled"}><span><b>Disqualify kindly, then Submit</b></span><span class="arr">→</span></button></div>`:""}`;
+    if(offl)AG.noNext=true;
+  }
+  if(pg==="answer"&&L)AG.need.push("xrow");
+  if(pg==="f1"){
+    if(agMinorOK(L)) h+=`<div class="ag-sh" style="margin-top:4px">Practice path</div><div class="ag-opts" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))"><button type="button" class="choice${AG.minor?"":" on"}" data-agminor="0"><span><b>${esc(L.first)} is an adult</b><small>As written: ${esc(L.first)} is ${L.key==="sx"?"29":"34"}</small></span><span class="arr">→</span></button><button type="button" class="choice${AG.minor?" on":""}" data-agminor="1"><span><b>${esc(L.first)} is under 18</b><small>Practice the minor guidance from the Sextortion phone script</small></span><span class="arr">→</span></button></div>`;
+    h+=`<h2>Form page 2: the matter</h2>
+    <div class="ag-split">${agFormPage(L,1)}<div><h3 class="side-h">Script</h3>${L.noEmail?`<div class="ag-script"><div class="ag-sh">Ask where it is</div>${agYou(AG_NOLINK.where[0])}${agCaller(AG_NOLINK.where[1])}${agYou(AG_NOLINK.link[0])}${agCaller(AG_NOLINK.link[1])}</div>`:""}<div class="ag-script"><div class="ag-sh">${L.noEmail?"Then":"Say"}</div>${agQs(L,1)[0]?agYou((L.noEmail?"":"Thank you. ")+agAsk(L,agQs(L,1)[0].q))+agCaller(agRep(L,agQs(L,1)[0])):""}</div>${(()=>{const Q=agFormPages(L)[1].fields.flatMap((x,i)=>x.row?x.row.map((y,j)=>[y,"p1f"+i+"r"+j]):[[x,"p1f"+i]]).filter(([x])=>x.t!=="info"&&x.q);return Q.slice(1).map(([x],j)=>Q.slice(0,j+1).every(([,k])=>AG.fill[k])?`<div class="ag-script"><div class="ag-sh">Then</div>${agYou(agAsk(L,x.q))}${agCaller(agRep(L,x))}</div>`:"").join("");})()}</div></div>`;
+  }
+  if(pg==="f2"){
+    h+=`<h2>Form page 3: what happened</h2>
+    <div class="ag-split"><div>${agFormPage(L,2)}<div class="ag-script"><div class="ag-sh">Listen for signals of value or urgency, and note them</div><ul class="ag-ul"><li>The poster is unknown (a "John Doe")</li><li>The caller is a CEO, executive, doctor or lawyer</li><li>Many reviews or posts</li><li>They want to sue</li><li>A smear campaign or reputational damage</li><li>Adult content</li><li>They've received a cease-and-desist or demand letter</li><li>They're ready to hire someone now</li></ul></div></div><div><h3 class="side-h">Script</h3><div class="ag-script"><div class="ag-sh">Ask only what you don't know yet</div>${AG_F2[L.key].ask.map(([q,r])=>agYou(q)+agCaller(r)).join("")}${L.noEmail?`<div class="ag-sh" style="margin-top:16px">He keeps going: guide him back</div>${agYou("Thank you, that's really helpful. So I can get you to the right person quickly, let me ask you a few more questions.")}${agCaller("Fine. Go ahead.")}`:""}<div class="ag-sh" style="margin-top:16px">Then</div>${agYou("Is there anything else you'd like to share about what's going on that I can forward to the team?")}${agCaller((AG_MORE[L.key]||["No, I think that covers it."])[0])}<div class="ag-sh" style="margin-top:16px">Then</div>${agYou(L.noEmail?"I see, thank you. I'm sorry you're dealing with this. I have just a few more questions, okay?":"I see, thank you. I'm sorry you're dealing with this, but it sounds like something the team can help with. I'll forward all of this to the intake specialist that will discuss next steps with you, okay?")}${agCaller((AG_MORE[L.key]||[0,"Okay."])[1])}</div></div></div>`;
+  }
+  if(pg==="f3"){
+    h+=`<h2>Form page 4: how they found us</h2>
+    <div class="ag-split">${agFormPage(L,3)}<div><h3 class="side-h">Script</h3><div class="ag-script"><div class="ag-sh">Say</div>${agYou("A few more quick questions: how did you hear about Minc Law?")}${(()=>{const a=agQs(L,3).map(agAns);return a[0]?agCaller(AG_HEARD_BY[L.key]||AG_HEARD_SAY[L.heard]||`${a[0]}, I think.`):"";})()}</div>${AG.fill.p3f0?`<div class="ag-script"><div class="ag-sh">Then</div>${AG_WHO_SAY[L.key]?`${agYou(AG_WHO_SAY[L.key][0])}${agCaller(AG_WHO_SAY[L.key][1])}<p class="ag-note" style="margin-top:6px">${esc(L.first)} already said this earlier in the call, so just confirm the selection. If it wasn't clear on a call, ask: “Would you describe yourself as an elected official, or public figure? Are you a licensed professional such as a doctor, attorney, or CPA? Are you a business owner or CEO?”</p>`:AG_WHO_ASK[L.key]?`${agYou(AG_WHO_ASK[L.key][0])}${agCaller(AG_WHO_ASK[L.key][1])}`:`${agYou("And which of these best describes you?")}${(()=>{const a=agQs(L,3).map(agAns);return a[1]?agCaller(a[1]):"";})()}`}</div>`:""}</div></div>`;
+  }
+  if(pg==="f4"){
+    if(L.key==="fs") h+=`<div class="ag-sh" style="margin-top:4px">Practice path</div><div class="ag-opts" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))"><button type="button" class="choice${L.ufr?"":" on"}" data-agnopay="0" aria-pressed="${!L.ufr}"><span><b>Morgan says yes to the paid consult</b><small>High: transfer or book</small></span><span class="arr">→</span></button><button type="button" class="choice${L.ufr?" on":""}" data-agnopay="1" aria-pressed="${!!L.ufr}"><span><b>Morgan says no</b><small>Practice the budget script</small></span><span class="arr">→</span></button></div>`;
+    h+=`<h2>Form page 5: the consult question, then Submit</h2>
+    <div class="ag-split">${agFormPage(L,4)}<div><h3 class="side-h">Script</h3>${AG.fill.submit?"":`<div class="ag-script"><div class="ag-sh">How our consultation process works</div>${agYou("Great. The next step in our intake process is a free case evaluation with one of our intake specialists. They'll go over all your information and speak to you in more detail. After that call, if we're the right choice for you, they'll be able to schedule you for an attorney consultation. Attorney consultations are $500 for one hour of legal advice and are no obligation. Is this something you'd be interested in?")}${(C=>C?`${agCaller(C.ask[0])}<div class="ag-sh" style="margin-top:16px">He asks about the total cost</div>${agYou(C.ask[1])}${agCaller(C.push[0])}<div class="ag-sh" style="margin-top:16px">He asks for a ballpark: don't guess</div>${agYou(C.push[1])}${agCaller(C.push[2])}`:agCaller(L.paid?"No, I don't think I can do that right now.":AG_CONSULT_SAY[L.key]||"Yes, that works for me."))((AG_COST[L.key]||{}).ask?AG_COST[L.key]:null)}</div>${AG.fill.p4f0?`<div class="ag-script"><div class="ag-sh">Then</div>${agYou("And do you consent to receive text messages from Minc Law? Message and data rates may apply, and you can reply STOP at any time to opt out.")}${agCaller("Yes, that's fine.")}</div>`:""}`}
+     ${AG.fill.submit?`<div class="ag-sh">The screen after Submit</div>${agRatingScreen(L)}`:""}</div></div>`;
+    if(!AG.fill.submit)AG.need.push("submit");
+  }
+  if(pg==="minor") h+=agMinor(L);
+  if(pg==="who") h+=agWho(L);
+  if(pg==="route") h+=L.xfer?agXRoute(L):agRoute(L);
+  if(pg==="disq"){
+    
+    const box=(t,b)=>`<div class="ag-script"><div class="ag-sh">${esc(t)}</div>${b}</div>`;
+    h+=`<h2>Disqualify kindly, then Submit</h2>
+    <div class="ag-split"><div>${agFormPage(L,0,`<div class="form-nav"><span></span><button class="btn" data-agfill="submit" ${AG.fill.submit?"disabled":""}>${AG.fill.submit?"Submitted":"Submit"}</button></div>`)}</div>
+     <div><h3 class="side-h">Script</h3>${box("Not an online matter: disqualify kindly",agYou("Thank you for all the information you have provided. Based on what you have shared with me this does not appear to be something our firm can assist with. Our firm ONLY handles Internet defamation matters where the content is posted online for the public to view or extortion matters.")+agYou("I would recommend you call your local bar association or check out the site avvo.com to search for an attorney in your area.")+agCaller("Okay. I appreciate you telling me straight. I'll try the bar association."))}
+     ${box("Close the call",agYou("Thank you for checking out Minc Law!")+agCaller("Okay. Thanks. Bye."))}
+     ${AG.fill.submit?`<div class="ag-sh" style="margin-top:12px">The screen after Submit</div>${agRatingScreen(L)}`:""}</div></div>`;
+    AG.need=["submit"];
+  }
+  if(pg==="dup") h+=agDup(L);
+  if(pg==="finish") h+=agFinish(L);
+  return h;
+}
+
+const agRow=L=>L.xfer?L.row:"new";
+const AG_ROWS=[["new","A new matter","First time calling"],["eng","Actively engaged with someone at the firm","Current client or already open intake file"],["else","Something else","Maintenance, admin call, sales calls, court, or opposing party"]];
+const AG_DO={
+ new:`Open the Virtual Intake Form and let it lead you. <b>The caller is a new matter: go on to the next step.</b>`,
+ eng:`Place the caller on hold and see if the paralegal or specialist is available. If they are available, transfer to them. If not, take a message and send an email to that person with the callback information and reason for the call.<ul class="ag-ul"><li><b>We don't direct transfer to attorneys; transfer to their paralegals.</b><table class="mt-table" style="margin-top:6px"><thead><tr><th>Attorney</th><th>Paralegal</th></tr></thead><tbody><tr><td>Aaron Minc</td><td>Alex Turi</td></tr><tr><td>Dorrian Horsey</td><td>Alex Turi</td></tr><tr><td>Mackenzie Detrich</td><td>Alex Turi</td></tr><tr><td>Daniel Powell</td><td>Mel Hughes</td></tr><tr><td>Michael Pelagalli</td><td>Mel Hughes</td></tr></tbody></table></li><li><b>Intake team:</b> Darcy Buxton (Manager), Macy Colbert and McKenzie Price (Specialists).</li></ul>`,
+ "else":`Ask:<ul class="ag-ul"><li>Are they calling from a court? If yes, which attorney do they need to speak with? <b>Transfer to that attorney's paralegal.</b></li></ul>If not a court, find out who they are looking to speak with, then take a message and send it to that person in an Outlook email with the callback information and reason for the call.`
+};
+const agRowBad=(L,v)=>L.xfer?L.rowBad[v]:v==="eng"?`Not this one. It's ${L.first}'s first time calling, so there's no current matter or open intake file.`:`Not this one. ${L.first} is calling for the first time about a matter of their own, so it's a new matter.`;
+function agDo(){const r=AG_ROWS.find(x=>x[0]===AG.xrow);return r?`<div class="ag-script"><div class="ag-sh">What you do: ${esc(r[1].charAt(0).toLowerCase()+r[1].slice(1))}</div>${AG_DO[r[0]]}</div>`:"";}
+const agChoice=(attr,v,l,sm,on,bad)=>`<button type="button" class="choice${on?(bad?" on bad":" on"):""}" data-${attr}="${v}" aria-pressed="${on}"><span><b>${esc(l)}</b>${sm?`<small>${esc(sm)}</small>`:""}</span><span class="ag-dot" aria-hidden="true"></span></button>`;
+function agXRow(L){
+  const v=AG.xrow, r=agRow(L);
+  return `<div class="ag-sh" style="margin-top:16px">Route by the answer</div><div class="ag-opts" style="margin-top:0">${AG_ROWS.map(([k,l,sm])=>agChoice("agxrow",k,l,sm,v===k,v===k&&k!==r)).join("")}</div>${v?(v===r?`<p class="ag-note ag-ok">Right. ${esc(AG_ROWS.find(x=>x[0]===v)[1])}: see what to do below.</p>`:`<p class="ag-note ag-bad" role="alert">${esc(agRowBad(L,v))}</p>`):""}`;
+}
+function agWho(L){
+  const box=(t,b)=>`<div class="ag-script"><div class="ag-sh">${esc(t)}</div>${b}</div>`;
+  const rows=[["Caller",L.callerRow,"the caller's name"]].concat(L.qs.map(q=>[q[2],q[3],q[4]]));
+  const skip=i=>i>0&&rows[i][0]==="From a court?"&&rows[i][1]==="No";
+  const f=i=>skip(i)||!!AG.fill["cd"+i], all=rows.every((r,i)=>f(i));
+  const T=L.T, mo=!!L.msgOnly&&all&&AG.xwho===L.ok, sent=!!AG.fill.sent;
+  const mf=(k,v,c)=>AG.fill[k]?esc(v):`<button type="button" class="ag-fbox" data-agfill="${k}">Click to add ${esc(c)}</button>`;
+  let left=`<div class="ag-sh">Outlook · New message</div><div class="ag-olk"><div class="ag-olk-bar"><span class="ag-olk-ic" aria-hidden="true">O</span>New message</div><div class="ag-olk-hd"><span>To</span>${mo?`<div>${mf("msg0",T.name,"who it goes to")}</div>`:`<div class="ag-olk-ph">Whoever ${esc(L.first)} needs: pick below</div>`}</div>${mo?`<div class="ag-olk-hd"><span>Subject</span><div>${mf("msg1",L.subj,"a subject")}</div></div>`:""}<div class="ag-olk-body"><dl>${rows.map(([t,v,c],i)=>skip(i)?"":`<div class="ag-msgrow"><dt>${esc(t)}</dt><dd>${f(i)?esc(v):`<button type="button" class="ag-fbox" data-agfill="cd${i}">Click to add ${esc(c)}</button>`}</dd></div>`).join("")}</dl></div>${mo?`<div class="ag-mail-f">${sent?`<span class="ag-sent">✓ Sent to ${esc(T.name)}</span>`:`<button type="button" class="ag-rc-btn go" data-agfill="sent" ${AG.fill.msg0&&AG.fill.msg1?"":"disabled"}>Send</button>`}</div>`:""}</div>`;
+  if(all){const w=AG.xwho, o=L.opts.find(x=>x[0]===w);
+    const pick=`<div class="ag-sh" style="margin-top:14px">${esc(L.whoQ)}</div><div class="ag-opts" style="margin-top:0">${L.opts.map(([v,l,sm])=>agChoice("agxwho",v,l,sm,w===v,w===v&&v!==L.ok)).join("")}</div>${o?(w===L.ok?`<p class="ag-note ag-ok">${esc(L.okNote)}${mo&&!sent?" Now add To and Subject in the message above, then Send.":""}</p>`:`<p class="ag-note ag-bad" role="alert">${esc(o[3])}</p>`):""}`;
+    left=left+pick;}
+  let sc=`<h3 class="side-h">Script</h3>`;
+  L.qs.forEach((q,j)=>{if(j===0||f(j))sc+=box(j===0?"Ask":"Then",agYou(q[0])+agCaller(q[1]));});
+  if(mo){sc+=box("Tell the caller you'll take a message",agYou(L.say[0])+agCaller(L.say[1]));
+    if(sent) sc+=box("Before you hang up",agYou(L.rb[0])+agCaller(L.rb[1])+agYou("Thank you for calling Minc Law.")+agCaller(L.bye));}
+  AG.need=rows.map((r,i)=>"cd"+i).filter((k,i)=>!skip(i)).concat(["xwho"]).concat(L.msgOnly?["msg0","msg1","sent"]:[]);
+  return `<h2>${L.msgOnly?"Find out who they need and take a message":"Find out who they need"}</h2><div class="ag-split"><div>${left}</div><div>${sc}</div></div>${mo&&sent?agFinPanel(L):""}`;
+}
+
+function agFinPanel(L){
+  const k=L.key, P=AG_PATHS[k], minor=AG.minor&&agMinorOK(L), d=AG.bkd||BOOKED[k], pk=AG.ans==="pick"&&AG.fill.xfer;
+  const did=(x,v)=>AG_PRACTICED.has(x.key+":"+v), any=x=>AG_PATHS[x.key]?AG_PATHS[x.key].some(([v])=>did(x,v)):did(x,"done");
+  AG_PRACTICED.add(k+":"+(P?agPath():"done"));
+  const out=L.xfer?(pk?`Transferred to ${L.T.name}`:`Message sent to ${L.T.name}`):minor?"Minor Sextortion email sent":k==="offl"?"Referred to his local bar association or avvo.com":agUfr(L)?(AG.obj==="info"?"Free resources offered":`Referred to ${L.ufr?"her":"his"} local legal aid society`):k==="dnc"?(AG.tr==="hostile"?"Do Not Contact; Darcy Buxton told":"Closed kindly; Unqualified"):pk?"Transferred to McKenzie Price":AG.fill.book?`Booked for ${d[0].replace(/, 2026$/,"")}, ${d[1].split(" - ")[0]} ET`:"Message taken for the intake team";
+  const all=AG_LEADS.slice(0,AG_SHOWN), n=all.filter(any).length, left=P?P.filter(([v])=>!did(L,v)):[];
+  const at=AG_SEQ.indexOf(AG.lead),ord=AG_SEQ.map((_,i)=>AG_SEQ[(at+1+i)%AG_SEQ.length]).filter(i=>i!==AG.lead);
+  let nx=ord.find(i=>!any(all[i]));if(nx==null)nx=ord.find(i=>(AG_PATHS[all[i].key]||[]).some(([v])=>!did(all[i],v)));
+  const end=nx==null&&!left.length;
+  AG.fin=true;
+  return `<div class="ag-done${agWasFin?"":" new"}"><div class="ag-fin-h"><svg class="ag-fin-ic" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="26"/><path d="M15 27l8 8 15-17"/></svg><div><h3>${end?"Every call practiced":"Call complete"}</h3><p>${esc(L.first+" "+L.last)} · ${esc(out)}</p></div></div>
+   ${P?`<div class="ag-fin-sec"><div class="ag-fin-k"><span>${esc(L.first)}'s paths practiced</span><span>${P.length-left.length} of ${P.length}</span></div><div class="ag-paths">${P.map(([v,l])=>`<span>${did(L,v)?"✓":"○"} ${esc(l)}</span>`).join("")}</div></div>`:""}
+   <div class="ag-fin-sec"><div class="ag-fin-k"><span>Callers practiced</span><span>${n} of ${all.length}</span></div><div class="ag-fin-bar" aria-hidden="true">${AG_SEQ.map(i=>`<i class="${AG_LVL(all[i].key)}${any(all[i])?" on":""}${i===AG.lead?" cur":""}"></i>`).join("")}</div></div>
+   <div class="ag-fin-b">${left.length?`<button type="button" class="btn go" data-agagain="${left[0][0]}">Next path: ${esc(left[0][1])}</button>`:""}${nx!=null?`<button type="button" class="btn${left.length?"":" go"}" data-agnext="${nx}">Next caller: ${esc(all[nx].first+" "+all[nx].last)}</button>`:""}${end?`<button type="button" class="btn go" data-agpage="0">Start another call</button>`:""}</div></div>`;
+}
+let agWasFin=false;
+function agXRoute(L){
+  const T=L.T, nm=esc(L.first+" "+L.last), ans=AG.ans, sent=!!AG.fill.sent;
+  const box=(t,b)=>`<div class="ag-script"><div class="ag-sh">${esc(t)}</div>${b}</div>`;
+  const st=t=>`<div class="ag-line spec"><span class="ag-who">${esc(T.first)}</span><div>“${esc(t)}”</div></div>`;
+  const rows=[["To",T.name,"who it goes to"],["Subject",L.subj,"a subject"],["Message",L.body,"the callback information and reason for the call"]];
+  const mailDone=rows.every((r,i)=>AG.fill["msg"+i]);
+  const fld=i=>AG.fill["msg"+i]?esc(rows[i][1]):`<button type="button" class="ag-fbox" data-agfill="msg${i}">Click to add ${esc(rows[i][2])}</button>`;
+  const mail=`<div class="ag-sh" style="margin-top:14px">Outlook · New message</div><div class="ag-olk"><div class="ag-olk-bar"><span class="ag-olk-ic" aria-hidden="true">O</span>New message</div><div class="ag-olk-hd"><span>To</span><div>${fld(0)}</div></div><div class="ag-olk-hd"><span>Subject</span><div>${fld(1)}</div></div><div class="ag-olk-body${AG.fill.msg2?" ag-msg":""}">${fld(2)}</div><div class="ag-mail-f">${sent?`<span class="ag-sent">✓ Sent to ${esc(T.name)}</span>`:`<button type="button" class="ag-rc-btn go" data-agfill="sent" ${mailDone?"":"disabled"}>Send</button>`}</div></div>`;
+  const bye=()=>box("Before you hang up",agYou(L.rb[0])+agCaller(L.rb[1])+agYou("Thank you for calling Minc Law.")+agCaller(L.bye));
+  let h, left="", sc=`<h3 class="side-h">Script</h3>`, done;
+  if(L.msgOnly){
+    h=`<h2>Take a message</h2>`;
+    left=mail.replace('style="margin-top:14px"','style="margin-top:0"');
+    sc+=box("Tell the caller you'll take a message",agYou(L.say[0])+agCaller(L.say[1]));
+    if(sent) sc+=bye();
+    AG.need=["msg0","msg1","msg2","sent"];
+    done=sent;
+  } else {
+    h=`<h2>Transfer or take a message</h2>`;
+    const rc=(dot,head,body)=>`<div class="ag-rc" style="margin-top:0"><div class="ag-rc-h"><span class="ag-rc-dot${dot?" on":""}"></span>RingCentral · ${head}</div><div class="ag-rc-b">${body}</div></div>`;
+    if(!AG.call) left+=rc(0,`On a call · ${nm}`,`<b>${esc(L.phone)}</b><button type="button" class="ag-rc-btn go" data-agrc="call">Warm transfer</button><span class="ag-rc-btn off">Blind transfer</span>`);
+    else if(!ans) left+=rc(1,`${nm} on hold · Calling ${esc(T.name)}`,`<span>Ringing ${esc(T.name)}…</span>`);
+    else if(ans==="pick") left+=AG.fill.xfer?rc(0,`Transfer complete`,`<span>${nm} is on the line with ${esc(T.name)}. You've left the call.</span>`)
+      :rc(1,`${nm} on hold · ${esc(T.name)} answered`,`<button type="button" class="ag-rc-btn go" data-agfill="xfer">Complete transfer</button>`);
+    else left+=rc(0,`No answer from ${esc(T.name)} · Back on the line with ${nm}`,`<b>${esc(L.phone)}</b>`);
+    const rcC=left;left="";if(AG.call) left+=`<div class="ag-sh" style="margin-top:14px">Does ${esc(T.first)} pick up?</div><div class="ag-opts" style="margin-top:0">${[["pick",`${T.first} picks up`],["none",`${T.first} doesn't pick up`]].map(([v,l])=>agChoice("agans",v,l,"",ans===v,false)).join("")}</div>`;
+    left=ans?left+rcC.replace('style="margin-top:0"','style="margin-top:14px"'):rcC+left;
+    if(ans==="none") left+=mail;
+    sc+=box("Place the caller on hold",agYou(L.hold[0])+agCaller(L.hold[1]));
+    if(ans==="pick"){
+      sc+=box(`${T.first} answers: say who's on the line`,agYou(L.recap[0])+st(L.recap[1]));
+      if(AG.fill.xfer) sc+=box("Connect the caller and drop off",agYou(L.conn[0])+agCaller(L.conn[1]));
+    }
+    if(ans==="none"){
+      sc+=box(`${T.first} doesn't pick up: take a message`,agYou(L.back[0])+agCaller(L.back[1]));
+      if(sent) sc+=bye();
+    }
+    AG.need=!AG.call?["call"]:!ans?["ans"]:ans==="pick"?["xfer"]:["msg0","msg1","msg2","sent"];
+    done=(ans==="pick"&&!!AG.fill.xfer)||(ans==="none"&&sent);
+  }
+  h+=`<div class="ag-split"><div>${left}</div><div>${sc}</div></div>`;
+  if(done) h+=agFinPanel(L);
+  return h;
+}
+function agRoute(L){
+  const k=L.key;
+  let h=`<h2>Route the lead</h2>`;
+  if(AG_RT[k]&&!L.ufr){
+    const RT=AG_RT[k], PR=AG_PRO[k], scr=agRate(L)+" screen";
+    const biz=AG.tr==="biz", late=AG.tr==="late", ans=AG.ans, booked=!!AG.fill.book, nm=esc(L.first+" "+L.last);
+    AG.bkd=late?AG_DATE[k].late:biz&&ans==="none"?AG_DATE[k].none:null;
+    const d=AG.bkd;
+    const box=(t,b)=>`<div class="ag-script"><div class="ag-sh">${esc(t)}</div>${b}</div>`;
+    const spec=t=>`<div class="ag-line spec"><span class="ag-who">McKenzie</span><div>“${esc(t)}”</div></div>`;
+    h+=``;
+    
+    let left=`<div class="ag-sh">Check the time: which side of the ${esc(scr)} applies?</div><div class="ag-opts" style="margin-top:0">${[["biz","During business hours","Tuesday, 10:15 AM ET"],["late","After hours","Tuesday, 5:40 PM ET"]].map(([v,l,s])=>`<button type="button" class="choice${AG.tr===v?" on":""}" data-agtr="${v}" aria-pressed="${AG.tr===v}"><span><b>${esc(l)}</b><small>${esc(s)}</small></span><span class="ag-dot" aria-hidden="true"></span></button>`).join("")}</div>`;
+    if(biz){
+      const rc=(dot,head,body)=>`<div class="ag-rc"><div class="ag-rc-h"><span class="ag-rc-dot${dot?" on":""}"></span>RingCentral · ${head}</div><div class="ag-rc-b">${body}</div></div>`;
+      if(!AG.call) left+=rc(0,`On a call · ${nm}`,`<b>${esc(L.phone)}</b><button type="button" class="ag-rc-btn go" data-agrc="call">Warm transfer</button><span class="ag-rc-btn off">Blind transfer</span>`);
+      else if(!ans) left+=rc(1,`${nm} on hold · Calling the intake team · Ext. 3`,`<span>Ringing the intake team, extension 3…</span>`);
+      else if(ans==="pick") left+=AG.fill.xfer?rc(0,`Transfer complete`,`<span>${nm} is on the line with McKenzie Price. You've left the call.</span>`)
+        :rc(1,`${nm} on hold · Ext. 3 answered: McKenzie Price`,`<button type="button" class="ag-rc-btn go" data-agfill="xfer">Complete transfer</button>`);
+      else left+=rc(0,`No answer from intake · Back on the line with ${nm}`,`<b>${esc(L.phone)}</b>`);
+      const pre=left.slice(0,left.lastIndexOf('<div class="ag-rc">')),rcC=left.slice(pre.length);left=pre;if(AG.call) left+=`<div class="ag-sh" style="margin-top:14px">Does someone on the intake team pick up?</div><div class="ag-opts" style="margin-top:0">${[["pick","The intake team picks up","McKenzie Price answers"],["none","No one picks up",""]].map(([v,l,s])=>`<button type="button" class="choice${ans===v?" on":""}" data-agans="${v}" aria-pressed="${ans===v}"><span><b>${esc(l)}</b>${s?`<small>${esc(s)}</small>`:""}</span><span class="ag-dot" aria-hidden="true"></span></button>`).join("")}</div>`;
+      left=pre+(ans?left.slice(pre.length)+rcC:rcC+left.slice(pre.length));
+    }
+    const sched=late||(biz&&ans==="none");
+    if(sched) left+=`<div class="ag-sh" style="margin-top:14px">Microsoft Bookings</div>${agBookPage(L)}${booked?`<div class="bk-done"><b>Booked:</b> Free Phone Case Evaluation, ${esc(d[0])}, ${esc(d[1])} (Eastern).</div>`:""}`;
+    
+    let sc=`<h3 class="side-h">Script</h3>`;
+    if(RT.ask&&AG.tr) sc+=box("She asks something only a specialist can answer",agCaller(RT.ask)+agYou("That's a great question for our Intake Specialist, and I'll make sure they have it."));
+    if(biz){
+      sc+=box("Tell the caller what's happening",agYou("I'm going to connect you with one of our Intake Specialists right now. Please hold for just a moment.")+agCaller(RT.hold));
+      if(ans==="pick"){
+        sc+=box("Give the specialist a brief recap",agYou(`Hi McKenzie, I have ${L.first} ${L.last} on the line. ${RT.recap}`)+spec(`Thanks. Go ahead and put ${PR[1]} through.`));
+        if(AG.fill.xfer) sc+=box("Connect the caller and drop off",agYou(`${L.first}, I have McKenzie on the line, who'll take great care of you.`)+agCaller(RT.thanks));
+      }
+      if(ans==="none"){
+        sc+=box("No one picks up: go back to the caller",agYou("I'm sorry, our intake team is unavailable right now. I can go ahead and get you scheduled with a specialist for a time that works for you.")+agCaller(RT.back));
+      }
+    }
+    if(sched){
+      sc+=box(late?"Schedule a free case evaluation (after hours: next business day)":`Schedule a free case evaluation (${agRate(L)==="Medium Priority"?"Medium, like High":"High"}: same day)`,agYou("Based on what you've shared, the next step is a free case evaluation with one of our Intake Specialists. They'll go over your situation in more detail and talk through your options. What day and time works best for you?")+agCaller(late?RT.late:RT.same));
+      if(booked&&RT.wait) sc+=box("Until the specialist calls: general guidance (no legal advice)",agYou(AG_UFR.guide[0])+agCaller(RT.wait));
+      if(booked) sc+=box("Before you hang up",agYou(`You're all set for ${d[0].replace(/, 2026$/,"")} at ${d[1].split(" - ")[0]} Eastern. The specialist will call you at ${L.phone}, and the confirmation email goes to ${L.email}. Is that all correct?`)+agCaller("Yes, that's right.")+agYou("Thank you for calling Minc Law. We look forward to speaking with you.")+agCaller(RT.bye));
+    }
+    h+=`<div class="ag-split"><div>${left}</div><div>${sc}</div></div>`;
+    AG.need=!AG.tr?["tr"]:biz&&!AG.call?["call"]:biz&&!ans?["ans"]:ans==="pick"&&biz?["xfer"]:["book"];
+  }
+  if(k==="low"){
+    const X=AG_LOW, book=AG.tr==="book", msg=AG.tr==="msg", booked=!!AG.fill.book, d=BOOKED.low;
+    const box=(t,b)=>`<div class="ag-script"><div class="ag-sh">${esc(t)}</div>${b}</div>`;
+    const rows=[["Caller",`${L.first} ${L.last} · ${L.phone} · ${L.email}`,"his name, phone and email"],["Best time to reach him",X.bestNote,"the best time to reach him"],["What happened",(AG_RECAP[k]||"").charAt(0).toUpperCase()+(AG_RECAP[k]||"").slice(1)+".","a one- or two-sentence summary"],["Rating and urgency signals",X.signals,"the rating and urgency signals"],["His question",X.askNote,"what he asked"]];
+    const msgDone=rows.every((r,i)=>AG.fill["msg"+i]);
+    
+    let left=`<div class="ag-sh">Does ${esc(L.first)} pick a time?</div><div class="ag-opts" style="margin-top:0">${[["book","He picks a time","Book within 72 business hours"],["msg","He can't pick a time","Take a message"]].map(([v,l,sm])=>`<button type="button" class="choice${AG.tr===v?" on":""}" data-agtr="${v}" aria-pressed="${AG.tr===v}"><span><b>${esc(l)}</b><small>${esc(sm)}</small></span><span class="ag-dot" aria-hidden="true"></span></button>`).join("")}</div>`;
+    if(book) left+=`<div class="ag-sh" style="margin-top:14px">Microsoft Bookings</div>${agBookPage(L)}${booked?`<div class="bk-done"><b>Booked:</b> Free Phone Case Evaluation, ${esc(d[0])}, ${esc(d[1])} (Eastern).</div>`:""}`;
+    if(msg) left+=`<div class="ag-sh" style="margin-top:14px">Message for the intake team</div><div class="ag-msgcard"><dl>${rows.map(([t,v,c],i)=>`<div class="ag-msgrow"><dt>${esc(t)}</dt><dd>${AG.fill["msg"+i]?esc(v):`<button type="button" class="ag-fbox" data-agfill="msg${i}">Click to add ${esc(c)}</button>`}</dd></div>`).join("")}</dl></div>`;
+    
+    let sc=`<h3 class="side-h">Script</h3>`;
+    sc+=box("Offer a free case evaluation (Low: within 72 business hours)",agYou("Based on what you've shared, the next step is a free case evaluation with one of our Intake Specialists. They'll go over your situation in more detail and talk through your options. What day and time works best for you?")+(book?agCaller(X.bookSay):msg?agCaller(X.msgSay):""));
+    const ask=box("He asks something only a specialist can answer",agCaller(X.ask)+agYou("That's a great question for our Intake Specialist, and I'll make sure they have it."));
+    if(book&&booked) sc+=box("He asks something only a specialist can answer",agCaller("Can I ask one more thing? "+X.ask)+agYou("That's a great question for our Intake Specialist, and I'll make sure they have it."))+box("Before you hang up",agYou(`You're all set for ${d[0].replace(/, 2026$/,"")} at ${d[1].split(" - ")[0]} Eastern. The specialist will call you at ${L.phone}, and the confirmation email goes to ${L.email}. Is that all correct?`)+agCaller("Yes, that's right.")+agYou("Thank you for calling Minc Law. We look forward to speaking with you.")+agCaller("Thank you. Bye."));
+    if(msg){
+      sc+=box("Take a message",agYou("Of course. I'll send a message to our intake team so a specialist can call you. What's the best time to reach you?")+agCaller(X.best)+agYou("Is there anything you'd like me to ask the specialist for you?"))+ask;
+      if(msgDone) sc+=box("Before you hang up",agYou(`So a specialist will call you at ${L.phone}, ${X.backSay}, and I have your email as ${L.email}. Is that all correct?`)+agCaller("Yes, that's right.")+agYou("Thank you for calling Minc Law. Someone from our intake team will be in touch soon.")+agCaller(X.bye));
+    }
+    h+=`<div class="ag-split"><div>${left}</div><div>${sc}</div></div>`;
+    AG.need=book?["book"]:msg?rows.map((r,i)=>"msg"+i):["tr"];
+  }
+  if(k==="dnc"){
+    const X=AG_NOLINK, calm=AG.tr==="calm", mad=AG.tr==="hostile", hung=!!AG.fill.hang, told=!!AG.fill.slack, nm=esc(L.first+" "+L.last);
+    const box=(t,b)=>`<div class="ag-script"><div class="ag-sh">${esc(t)}</div>${b}</div>`;
+    let left=`<div class="ag-sh">How does ${esc(L.first)} take it?</div><div class="ag-opts" style="margin-top:0">${agChoice("agtr","calm","He stays calm","Close kindly: Unqualified",calm,false)}${agChoice("agtr","hostile","He turns hostile","One warning, then end the call: Do Not Contact",mad,false)}</div>`;
+    if(AG.tr) left+=`<div class="ag-rc" style="margin-top:14px"><div class="ag-rc-h"><span class="ag-rc-dot${hung?"":" on"}"></span>RingCentral · ${hung?"Call ended":`On a call · ${nm}`}</div><div class="ag-rc-b"><b>${esc(L.phone)}</b>${hung?"":`<button type="button" class="ag-rc-btn go" data-agfill="hang">End call</button>`}</div></div>`;
+    if(mad&&hung) left+=`<div class="ag-sh" style="margin-top:14px">Tell the Intake Manager right away</div><div class="ag-msgcard"><dl><div class="ag-msgrow"><dt>Slack · Message to Darcy Buxton</dt><dd>${told?`${esc(X.slack)}<div style="margin-top:6px"><span class="ag-sent">✓ Sent to Darcy Buxton</span></div>`:`<button type="button" class="ag-fbox" data-agfill="slack">Click to send Darcy what happened</button>`}</dd></div></dl></div>`;
+    if(!AG.tr) left+=`<div class="ag-sh" style="margin-top:14px">The screen after Submit</div>${agRatingScreen(L)}`;
+    let sc=`<h3 class="side-h">Script</h3>`;
+    sc+=box("Offer a free case evaluation (it needs an email)",agYou("Based on what you've shared, the next step is a free case evaluation with one of our Intake Specialists. They'll go over your situation in more detail and talk through your options.")+agCaller(X.offer[0])+agYou(X.offer[1])+agCaller(X.offer[2]));
+    sc+=box("No email and no link: say what we'd need",agYou(X.need)+(calm?agCaller(X.calm[0])+agYou(X.calm[1]):mad?agCaller(X.mad):""));
+    if(calm) sc+=box("Close kindly",agYou(X.close[0])+agYou(X.close[1])+agCaller(X.close[2]));
+    if(mad) sc+=box("Give one warning",agYou(X.warn)+agCaller(X.mad2))+box("He keeps going: end the call",agYou(X.end));
+    h+=`<div class="ag-split"><div>${left}</div><div>${sc}</div></div>`;
+    AG.need=calm?["hang"]:mad?["hang","slack"]:["tr"];
+  }
+  if(L.ufr){
+    const X=AG_UFR, hung=!!AG.fill.hang, nm=esc(L.first+" "+L.last);
+    const box=(t,b)=>`<div class="ag-script"><div class="ag-sh">${esc(t)}</div>${b}</div>`;
+    const left=`<div class="ag-sh">The screen after Submit</div>${agRatingScreen(L,"budget")}<div class="ag-rc" style="margin-top:14px"><div class="ag-rc-h"><span class="ag-rc-dot${hung?"":" on"}"></span>RingCentral · ${hung?"Call ended":`On a call · ${nm}`}</div><div class="ag-rc-b"><b>${esc(L.phone)}</b>${hung?"":`<button type="button" class="ag-rc-btn go" data-agfill="hang">End call</button>`}</div></div>`;
+    const sc=`<h3 class="side-h">Script</h3>`+box("Ask why",agYou(X.why)+agCaller("I want to, I just can't do $500 right now. I'm still paying off my move."))+box("Budget concern: handle it once",agYou(X.money)+agCaller("Okay. I'll look into legal aid."))+box("Call closeout",agYou(X.close[0])+agCaller("Okay. Thank you for being nice about it."));
+    h+=`<div class="ag-split"><div>${left}</div><div>${sc}</div></div>`;
+    AG.need=["hang"];
+  }
+  if(k==="unq"){
+    const X=AG_UFR, o=AG.obj;
+    const box=(t,b)=>`<div class="ag-script"><div class="ag-sh">${esc(t)}</div>${b}</div>`;
+    
+    let left=`<div class="ag-sh">What's behind ${esc(L.first)}'s no?</div><div class="ag-opts" style="margin-top:0">${[["budget","It's the money","Budget concern: refer to legal aid"],["info","He wants to handle it himself","Just researching: offer the free evaluation once more"]].map(([v,l,sm])=>`<button type="button" class="choice${o===v?" on":""}" data-agobj="${v}" aria-pressed="${o===v}"><span><b>${esc(l)}</b><small>${esc(sm)}</small></span><span class="ag-dot" aria-hidden="true"></span></button>`).join("")}</div>
+     <div class="ag-sh" style="margin-top:14px">The screen after Submit</div>${agRatingScreen(L,o)}`;
+    
+    let sc=`<h3 class="side-h">Script</h3>`;
+    const ansB="It's the money. I can't do $500 right now. Maybe after the new year.", ansI="I'm not looking to hire a lawyer. I just want to know what I should do.";
+    sc+=box("Ask why",agYou(X.why)+(o==="budget"?agCaller(ansB):o==="info"?agCaller(ansI):`<div class="ag-dim" style="margin:6px 0 2px">If it's the money:</div>${agCaller(ansB)}<div class="ag-dim" style="margin:6px 0 2px">If he wants to handle it himself:</div>${agCaller(ansI)}`));
+    if(o==="budget") sc+=box("Budget concern: handle it once",agYou(X.money)+agCaller("Okay. I'll look into that."));
+    if(o==="info") sc+=box("Just researching: try once more",agYou(X.info)+agYou(X.again)+agCaller("No, I think I'll handle it myself for now."))
+      +box("Offer free resources",agYou("I can understand that this is a lot of information to process. If you'd like, I can have our team send you an email with some free resources you can review. Then if you decide you do want an attorney consult in the future, just let us know and we can get you scheduled.")+agCaller("Yes, that would help.")+agYou(`I have your email as ${L.email}. Is that correct?`)+agCaller("Yes, that's right."));
+    if(o) sc+=box("Call closeout",agYou(X.close[0])+agCaller(X.close[1]));
+    h+=`<div class="ag-split"><div>${left}</div><div>${sc}</div></div>`;
+    AG.need=o?[]:["obj"];
+  }
+  return h;
+}
+
+
+function agDupMerge(L,box){
+  const f=L.first, v=AG.dupv, kp=AG.fill.dkeep, md=!!AG.fill.dupok, nm=L.first+" "+L.last;
+  if(md) return [`<p class="ag-note ag-ok" style="margin-top:14px">Merged. ${esc(f)} has one contact now, with yesterday's chat and today's call and form together. The older contact had no email, so the placeholder came over from the new one: you'll clear it on the next step.</p>`,""];
+  let h=`<div class="ag-sh" style="margin-top:14px">Is one of the older records a duplicate of ${esc(f)}?</div><div class="ag-opts" style="margin-top:0">${agChoice("agdup","chat","Yes, yesterday's record","Created Yesterday, no email",v==="chat",false)}${agChoice("agdup","old","Yes, the 2024 record","Created Mar 14, 2024",v==="old",v==="old")}${agChoice("agdup","none","No duplicate","Both are different people",v==="none",v==="none")}</div>`;
+  if(v==="old") h+=`<p class="ag-note ag-bad" role="alert">Look again: the 2024 record has a different phone number and email, so it's a different person with the same name.</p>`;
+  if(v==="none") h+=`<p class="ag-note ag-bad" role="alert">Look again: one of the older records has the same name and the same phone number as ${esc(f)}'s.</p>`;
+  if(v!=="chat") return [h,""];
+  h+=`<p class="ag-note ag-ok">Right. Same name and same phone number: ${esc(f)} left them in a website chat yesterday. That's one person with two records.</p><div class="ag-sh" style="margin-top:16px">Which contact do you open?</div><div class="ag-opts" style="margin-top:0">${agChoice("agkeep","old","Yesterday's contact","The earliest one",kp==="old",false)}${agChoice("agkeep","new","Today's contact","The one the form just made",kp==="new",kp==="new")}</div>`;
+  if(kp==="new") h+=`<p class="ag-note ag-bad" role="alert">Not this one: open the earliest contact. It's the main one, and today's information gets saved to it.</p>`;
+  const m=k=>AG.fill["mg"+k]||"";
+  if(kp==="old") h+=`<div class="hs-card ag-mrec"><div class="ag-mrec-b"><span aria-hidden="true">‹ Contacts</span><button type="button" class="ag-mact${m("act")?"":" pulse"}" data-agmg="act|${m("act")?"":"1"}" aria-expanded="${!!m("act")}">Actions ▾</button></div>${m("act")&&!m("scr")?`<div class="cw-menu ag-mmenu"><span aria-hidden="true">View all properties</span><span aria-hidden="true">View property history</span><button type="button" data-agmg="scr|1"><b>Merge</b></button></div>`:""}<div class="ag-hs-id" style="padding:12px 0 0"><span class="ag-hs-av" aria-hidden="true">${esc(L.first[0]+L.last[0])}</span><div style="min-width:0"><div class="ag-hs-nm">${esc(nm)}</div><div class="ag-hs-em">${esc(L.phone)}</div><div class="ag-dim">No email · Created yesterday</div></div></div></div>`;
+  return [h,box("How to merge in HubSpot",`<ol class="ag-ul"><li>Open the earliest contact.</li><li>At the top left, click the down arrow next to <b>Actions</b>, then choose <b>Merge</b>.</li><li>In <b>Select a record</b>, search for the duplicate and pick it.</li><li>Check that the earliest contact is selected as the main one, and that the names and phone numbers match.</li><li>Click <b>Merge</b>.</li></ol><p class="ag-note" style="margin:6px 0 0">The new information gets saved to the earliest contact. If both have a value, the main contact's is kept unless you click the other one.</p><p class="ag-note" style="margin:6px 0 0"><b>A merge can't be undone.</b> Wait until the call is over, too: merging during a call disconnects it.</p>`)+box("Afterward",`<p class="ag-note" style="margin:0">Say in your note that you merged a duplicate, so Darcy Buxton knows.</p>`),kp==="old"&&m("scr")?agMergeScreen(L,m):""];
+}
+
+const agMgClear=()=>Object.keys(AG.fill).forEach(k=>{if(k.startsWith("mg"))delete AG.fill[k];});
+function agMergeScreen(L,m){
+  const nm=L.first+" "+L.last, pk=m("pick")==="new", bad=m("pick")==="other", mainNew=m("main")==="new", ini=esc(L.first[0]);
+  const T=off=>{const d=new Date((AG.t0?new Date(AG.t0):new Date()).getTime()+off*60000);return d.toLocaleDateString("en-US")+" "+d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})+" EST";};
+  const tO=T(-1440), tN=T(8), O=[L.first,L.last,"",L.phone,tO], N=pk?[L.first,L.last,L.email,L.phone,tN]:["","","","",""];
+  const lab=["First Name","Last Name","Email","Phone Number","Last Activity Date"], v=x=>x?esc(x):"--";
+  const right=i=>pk&&(i===4||(mainNew?!!N[i]:!O[i]&&!!N[i]));
+  const radio=(side,on,dis)=>`<button type="button" class="ag-mr${on?" on":""}" data-agmg="main|${side}" role="radio" aria-checked="${on}" aria-label="${side==="old"?"Keep yesterday's contact as the main one":"Keep today's contact as the main one"}" ${dis?"disabled":""}></button>`;
+  const rec=(side,on)=>{const has=side==="old"||pk;return `<div class="ag-mc${on?" on":""}${has?"":" off"}"><div class="ag-mc-h">${radio(side,on,!has)}<span class="ag-mav" aria-hidden="true">${has?ini:""}</span><div style="min-width:0">${has?`<b>${esc(nm)}</b><div>${side==="old"?"No email":esc(L.email)}</div>`:""}</div></div><div class="ag-mk">Create date</div><div>${has?(side==="old"?tO:tN):"--"}</div></div>`;};
+  const cell=(i,side)=>{const on=side==="new"?right(i):!right(i), has=side==="old"||pk;return `<div class="ag-mp${on?" on":""}${has?"":" off"}"><i class="ag-mr${on?" on":""}" aria-hidden="true"></i><div style="min-width:0"><div class="ag-mk">${lab[i]}</div><div>${v(side==="old"?O[i]:N[i])}</div></div></div>`;};
+  const opts=m("srch")?`<div class="ag-mres"><button type="button" data-agmg="pick|new"><b>${esc(nm)}</b><span>${esc(L.email)}</span><span>${esc(L.phone)}</span></button><button type="button" data-agmg="pick|other"><b>${esc(nm)}</b><span>${esc((L.first[0]+L.last).toLowerCase())}@outlook.com</span><span>${esc(L.phone.replace(/\d{4}$/,"4182"))}</span></button></div>`:`<div class="ag-mres"><button type="button" class="ag-fbox" data-agmg="srch|1">Click to search for the duplicate: ${esc(nm)}</button></div>`;
+  const sel=`<div class="ag-msel"><button type="button" class="ag-mselb${m("sel")?"":" pulse"}" data-agmg="sel|1" aria-expanded="${!!m("sel")&&!pk}"><b>${pk?esc(nm):"Select a record"}</b><span aria-hidden="true">▾</span></button>${m("sel")&&!pk?opts:""}</div>`;
+  const pv=lab.map((x,i)=>`<div class="ag-mk">${x}</div><div>${v(right(i)?N[i]:O[i])}</div>`).join("");
+  return `<div class="hs-card ag-mscr" role="group" aria-label="Merge duplicate records"><div class="ag-mscr-t"><h3>Merge duplicate records</h3><button type="button" class="ag-mx" data-agmg="scr|" aria-label="Close">✕</button></div>
+   <div class="ag-mbody"><div class="ag-mleft"><div class="ag-mtop"><b>Select a record to merge</b>${sel}</div>${bad?`<p class="ag-note ag-bad" role="alert">Not this one: same name, but a different phone number and email. That's the 2024 record, a different person.</p>`:""}
+    <div class="ag-m2" role="radiogroup" aria-label="Main contact">${rec("old",!mainNew)}${rec("new",mainNew)}</div>${mainNew?`<p class="ag-note ag-bad" role="alert">Select yesterday's contact instead: the earliest one is the main one, and today's information gets saved to it.</p>`:""}
+    <b class="ag-mcp">Customize properties</b>${lab.map((x,i)=>`<div class="ag-m2">${cell(i,"old")}${cell(i,"new")}</div>`).join("")}</div>
+   <div class="ag-mprev"><b>View merged record preview</b><div class="ag-mpv"><div class="ag-mc-h"><span class="ag-mav" aria-hidden="true">${ini}</span><div style="min-width:0"><b class="ag-mpn">${esc(nm)}</b><div>${pk?esc(L.email):"No email"}</div></div></div><div class="ag-mk">Create date</div><div>${tO}</div><b class="ag-mcp">Properties</b>${pv}</div></div></div>
+   <div class="ag-mfoot"><button type="button" class="ag-mgo" data-agfill="dupok" ${pk&&!mainNew?"":"disabled"}>Merge</button><button type="button" class="ag-mcan" data-agmg="scr|">Cancel</button></div></div>`;
+}
+function agDup(L){
+  const k=L.key, booked=!!AG.fill.book;
+  const ls=AG.minor&&agMinorOK(L)?"Do Not Contact":k==="offl"?"Unqualified":agUfr(L)?"Unqualified (Financial Restriction)":booked?"Intake Call Scheduled":"New";
+  const own=k==="offl"||agUfr(L)||(AG.minor&&agMinorOK(L))?"--":"McKenzie Price", nm=L.first+" "+L.last;
+  let altPh=L.phone.replace(/\d{4}$/,"4182");if(altPh===L.phone)altPh=L.phone.replace(/\d{4}$/,"7731");
+  const altEm=(L.first[0]+L.last).toLowerCase().replace(/[^a-z]/g,"")+"@outlook.com";
+  const S=[[L.phone,"phone number"],[L.email,"email"],[nm,"name"]];
+  const n=S.findIndex((s,i)=>!AG.fill["dq"+i]), cur=n===-1?2:n-1;
+  const me=[nm,L.email,L.phone,own,"Today",booked?"New":ls], old=[nm,altEm,altPh,"--","Mar 14, 2024","Unqualified"];
+  const chat=[nm,"--",L.phone,"--","Yesterday","New"], mg=L.noEmail&&AG.fill.dupok, one=[nm,AG.fill.noem?"--":L.email,L.phone,own,"Yesterday",ls];
+  const rows=cur<0?[]:mg?(cur===2?[one,old]:[one]):L.noEmail?(cur===2?[me,chat,old]:cur===0?[me,chat]:[me]):cur===2?[me,old]:[me];
+  const tbl=rows.length?`<div class="ag-hsl-w"><table><thead><tr>${["Name","Email","Phone number","Contact owner","Create date","Lead status"].map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td${i===0?' class="nm"':""}>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div><p class="ag-hsl-n">${rows.length} record${rows.length>1?"s":""} found for “${esc(S[cur][0])}”</p>`:`<p class="ag-hsl-n">Search to see matching contacts.</p>`;
+  let left=`<div class="ag-sh">HubSpot · Contacts</div><div class="hs-card ag-hsl"><div class="hs-back" aria-hidden="true"><b style="color:var(--fg)">Contacts</b><span>Create contact</span></div><div class="act-sub" style="margin-top:8px" aria-hidden="true"><span class="on">All contacts</span><span>My contacts</span><span>Unassigned contacts</span></div><div class="ag-hsl-q"><div class="ag-hsl-in${cur<0?" empty":""}">${cur<0?"Search name, phone, email":esc(S[cur][0])}</div></div>${n>=0?`<button type="button" class="ag-fbox" data-agfill="dq${n}">Click to search by ${esc(S[n][1])}: ${esc(S[n][0])}</button>`:""}${tbl}</div>`;
+  let mrg=["",""];
+  if(n===-1&&L.noEmail) left+=(mrg=agDupMerge(L,(t,b)=>`<div class="ag-script"><div class="ag-sh">${esc(t)}</div>${b}</div>`))[0];
+  else if(n===-1){const v=AG.dupv;
+    left+=`<div class="ag-sh" style="margin-top:14px">Is either record a duplicate of ${esc(L.first)}?</div><div class="ag-opts" style="margin-top:0">${agChoice("agdup","no","No duplicate","Different person, same name",v==="no",false)}${agChoice("agdup","yes","Duplicate","Same person, two records",v==="yes",v==="yes")}</div>${v==="no"?`<p class="ag-note ag-ok">Right. The 2024 record has a different phone number and email, so it's someone else. Only one record is ${esc(L.first)}'s: go on and check it.</p>`:v==="yes"?`<p class="ag-note ag-bad" role="alert">Look again: the 2024 record's phone number and email don't match ${esc(L.first)}'s, so it's a different person with the same name.</p>`:""}`;}
+  const box=(t,b)=>`<div class="ag-script"><div class="ag-sh">${esc(t)}</div>${b}</div>`;
+  let sc=`<h3 class="side-h">What to do</h3>`+box("Why search now",`<p class="ag-note" style="margin:0">Submitting the Virtual Intake Form already created ${esc(L.first)}'s contact in HubSpot. Before you check that record, make sure ${esc(L.first)} doesn't have a second one.</p>`)+box("Search Contacts in this order",`<ol class="ag-ul"><li>Phone number</li><li>Email</li><li>Name</li></ol><p class="ag-note" style="margin:6px 0 0">Each search should find only the contact the form just made (created Today). If another record comes up, compare its phone and email.</p>`);
+  sc+=mrg[1];
+  if(k==="unq"&&AG.obj) sc+=box("Lead Status in the results",`<p class="ag-note" style="margin:0">${AG.obj==="info"?"It shows Unqualified (Financial Restriction), what the form set. He's just researching, so you change it to Connected - Not Engaged on the next step.":"It shows Unqualified (Financial Restriction), what the form set. His no is about the money, so it stays that way."}</p>`);
+  h=`<h2>Search HubSpot for duplicates</h2><div class="ag-split"><div>${left}</div><div>${sc}</div></div>${mrg[2]||""}`;
+  AG.need=["dq0","dq1","dq2","dupok"];
+  return h;
+  var h;
+}
+
+function agFeedTime(off){const t0=AG.t0?new Date(AG.t0):new Date();const d=new Date(t0.getTime()+off*60000);return d.toLocaleString("en-US",{month:"short",day:"numeric",year:"numeric"})+" at "+d.toLocaleString("en-US",{hour:"numeric",minute:"2-digit"})+" EST";}
+function agFeedCard(title,body,when,chev){return `<div class="hs-act hs-feed"><div class="hs-act-h"><span>${chev?'<span class="ag-chev">›</span> ':""}<b>${title}</b></span><span class="act-time">${esc(when)}</span></div><div class="hs-act-n">${body}</div></div>`;}
+
+const AG_SUBLAB={0:{"When was the content originally posted?":"When Was The Content Originally Posted"},6:{"How is this issue impacting you?":"How is this issue impacting you? (other)"},1:{"When was the content originally posted?":"When Was The Content Originally Posted (Attack on Business)","Which best describes the content?":"Which best describes the content? (Attacks on Business)"},2:{"When was the content originally posted?":"When was the content originally posted? (News Articles & Public Records)","How is this impacting you?":"How is this impacting you? (News & Publications)","What is your main goal?":"What is your main goal? (News & Public Records)"}};
+function agSubRows(L){
+  const chip=x=>`<span class="p1-chip">${esc(x)}</span>`, chips=a=>`<div class="p1-chips">${a.map(chip).join("")}</div>`;
+  const F=agFormPages(L), rows=[["Form Type","Virtual"],["First Name",esc(L.first)],["Last Name",esc(L.last)],["Email",`<span class="act-link">${esc(L.email)} ↗</span>`],["Phone Number",esc(L.phone)]];
+  const online=F[0].fields[3].v[0]===0;
+  rows.push(["Is your issue related to content or activity on the internet?",online?"Yes":"No"]);
+  if(!online){rows.push(["Lead Status","Unqualified"]);return rows;}
+  rows.push(["Which best describes your situation?",`<span class="p1-pill">${esc(L.key==="dnc"?"Other internet-related issue":ISSUES[L.issue])}</span>`]);
+  const minor=AG.minor&&agMinorOK(L);
+  rows.push(["Lead Status",minor?"Do Not Contact":L.paid?"Unqualified (Financial Restriction)":"New"]);
+  F[1].fields.forEach(q=>{if(L.issue===1&&q.q==="What is your main goal?")return;const lab=(AG_SUBLAB[L.issue]||{})[q.q]||q.q;const vals=(q.t==="c"?q.v.map(i=>q.o[i]):[q.o[q.v[0]]]).map(x=>x==="Other / Unknown"?"Other":x);
+    const plain=/main goal/i.test(lab)||(/responsible|identity|Are you|Is the|Has this|Do you own|Were you/i.test(lab)&&q.t!=="c");
+    rows.push([lab,plain?esc(vals.join("; ")):chips(vals)]);});
+  if(minor) return rows;
+  rows.push(["Message",esc(FORM_MSG[L.key]||"")]);
+  rows.push(["How Did You Hear About Us?",`<span class="p1-pill" style="background:#0b6bcb">${esc(HEARD[L.heard])}</span>`]);
+  rows.push(["Which best describes you?",chip(WHO[L.who])]);
+  rows.push(["I understand the Consulting Process",chip(L.paid?"No":"Yes")]);
+  rows.push(["Consent To Receive SMS Messages","Yes"]);
+  return rows;
+}
+
+function agMinor(L){
+  const box=(t,b)=>`<div class="ag-script"><div class="ag-sh">${esc(t)}</div>${b}</div>`;
+  const sub=!!AG.fill.submit;
+  AG.need=["submit"];
+  return `<h2>Under 18: guidance and resources, then Submit</h2>
+   <div class="ag-split"><div>
+    ${box("The caller is a minor",`<p class="ag-note" style="margin:0">${esc(L.first)} said no to "Are you 18?". From here it's not about making a sale: the goal is to get ${esc(L.first)} information and encourage ${esc(L.first)} to open up to an adult. A minor can't retain the firm; a parent or guardian would have to.</p>`)}
+    ${box("Say",agYou("Thank you for telling me that. I'm really glad you called, and I want you to know this isn't your fault and it can be dealt with. Because you're under 18, the most important thing right now is to tell an adult you trust about this: a parent or family member, a school counselor, a teacher or a coach. They can help you, and if your family ever wants to work with our firm, they'd be the ones to call us.")+agCaller("I haven't told anyone. I'm scared my parents will be angry."))}
+    ${box("Reassure",agYou("That's a really common worry, and most parents are far more worried about their kid being okay than about anything else. You don't have to figure this out alone. In the meantime, there are a few things that help right away: don't send them anything, don't pay, stop replying. Screenshot their threats to you, with timestamps and their username so you have evidence. You do not need screenshots of any images you've sent to them.")+agCaller("Okay."))}
+    ${box("Offer the free resources",agYou("I can also email you some free resources. The National Center for Missing and Exploited Children has a program called Take It Down that helps get images removed, and there's help from Thorn and the FBI as well. Would it be okay if I send those to the email you gave me?")+agCaller("Yes, please."))}
+    ${box("Close",agYou("You did the right thing by calling. Please talk to that trusted adult today, and if things feel like too much at any point, you can call or text 988 any time, day or night. Thank you for calling Minc Law, and take care.")+agCaller("Thank you."))}
+    <div class="ag-script"><div class="ag-sh">Then submit the form</div><p class="ag-note" style="margin:0 0 8px">Submit the Virtual Intake Form so ${esc(L.first)}'s contact and this call are on record, with what ${esc(L.first)} told you so far.</p>
+     ${sub?`<div class="bk-done"><b>Submitted.</b> The contact is created with the answers from pages 1 and 2.</div>`:`<button type="button" class="btn" data-agfill="submit">Submit</button>`}</div>
+   </div><div><h3 class="side-h">If ${esc(L.first)} sounds like he's not okay</h3>
+    <div class="ag-script"><ul class="ag-ul" style="margin-top:0"><li>Stay calm and be a voice of reason. Keep your voice steady and soft.</li><li>Reassure ${esc(L.first)} that this is a temporary situation and it will pass.</li><li>Recommend confiding in someone trusted: a parent, a family member, a teacher, a coach, a counselor.</li><li>Suicide and Crisis Lifeline: call or text 988 from any US phone.</li><li>Tell the Intake Manager right away (Slack, then a tagged note on the contact).</li></ul></div>
+    <div class="ag-script"><div class="ag-sh">Don't</div><ul class="ag-ul" style="margin-top:0"><li>Give legal advice; offer resources and general guidance only.</li><li>Pitch the paid consult or quote fees. A minor can't retain the firm.</li><li>Ask for or discuss the content itself.</li></ul></div></div></div>`;
+}
+function agFinish(L){
+  const k=L.key, r=agRate(L), booked=!!AG.fill.book;
+  
+  const cne=k==="unq"&&AG.obj==="info", dnc=k==="dnc", mad=dnc&&AG.tr==="hostile", pick=booked||cne||dnc;
+  
+  const minor=AG.minor&&agMinorOK(L);
+  const ls=minor||mad?"Do Not Contact":k==="offl"||dnc?"Unqualified":agUfr(L)?(cne?"Connected - Not Engaged":"Unqualified (Financial Restriction)"):booked?"Intake Call Scheduled":"New";
+  const lsCur=pick?(AG.lsPick||(cne?"Unqualified (Financial Restriction)":"New")):ls;
+  const lsNote=minor?"The form set this automatically from the No to \"Are you 18?\". Leave it as Do Not Contact.":cne?(lsCur===ls?"Changed from what the form set: he said no because he wants guidance, not because of the money.":"The form set this from his No. He wants direction or guidance only: change it to Connected - Not Engaged, then pick the Objection Reason."):agUfr(L)?`The form set this from ${L.ufr?"her":"his"} No to the paid consult. ${L.ufr?"She":"He"} said no because of the money, so it stays.`:k==="offl"?"Not New because the form set this from the caller's answers.":booked?(lsCur===ls?"Not New because you changed it when you booked the case evaluation.":"You booked a case evaluation: change this from New to Intake Call Scheduled."):"Every new lead you create starts as New.";
+  const items=[[dnc?"Name spelled correctly; phone correct":"Name spelled correctly; phone and email correct","name"],dnc?["Placeholder email removed, so nothing gets sent to it by accident","noem"]:null,k==="offl"?null:["Matter Type set (automatic)","matter"],[minor?"Lead Status correct: Do Not Contact (set by the form for a caller under 18)":booked?"Lead Status changed from New to Intake Call Scheduled":cne?"Lead Status changed to Connected - Not Engaged, Objection Reason: Looking for direction or guidance only":agUfr(L)?`Lead Status stays Unqualified (Financial Restriction): ${L.ufr?"her":"his"} no is about the money`:dnc?"Lead Status changed from New to "+ls:"Lead Status correct: "+ls,"status"],dnc?["Note with the reason, Darcy Buxton tagged"+(mad?", pinned to the top":""),"note"]:null,booked?["Booked case evaluation shows on the contact, with the right date and time","meet"]:null].filter(Boolean);
+  const OR="Looking for direction or guidance only", orOpts=["--",OR], orCur=AG.orPick||"--", orOk=orCur===OR;
+  if(cne) AG.checks[2]=lsCur===ls&&orOk;
+  const nI=items.findIndex(x=>x[1]==="note");
+  if(dnc){AG.checks[1]=!!AG.fill.noem;AG.checks[nI]=!!AG.fill.note&&(!mad||!!AG.fill.pin);}
+  const idx={};items.forEach((x,i)=>idx[x[1]]=i);
+  if(idx.matter!=null) AG.checks[idx.matter]=true;
+  const done=items.filter((x,i)=>AG.checks[i]).length;
+  const on=key=>key&&idx[key]!=null&&!!AG.checks[idx[key]];
+  const att=key=>key&&idx[key]!=null?` data-aghs="${idx[key]}" role="button" tabindex="0" aria-pressed="${on(key)}" title="Click to check off: ${esc(items[idx[key]][0])}"`:"";
+  const cls=key=>key&&idx[key]!=null?" hs-tap"+(on(key)?" ok":""):"";
+  const P=(a,b,key)=>`<div class="hs-prop${cls(key)}"${att(key)}>${on(key)?`<span class="tag">✓ Checked</span>`:""}<dt>${esc(a)}</dt><dd>${b}</dd></div>`;
+  const d=AG.bkd||BOOKED[k]||BOOKED.medium;
+  const lsOpts=["New","Intake Call Scheduled","Qualifying","Connected - Not Engaged","Unqualified","Unqualified (Financial Restriction)"].concat(dnc?["Do Not Contact"]:[]), si=idx.status, lsOk=lsCur===ls;
+  const lsProp=pick?`<div class="hs-prop${lsOk?" ok":""}">${lsOk?`<span class="tag">✓ Checked</span>`:""}<dt>Lead Status</dt><dd><div class="cw-row"><button type="button" class="cw-sel${lsOk?"":" pulse"}" data-agls="menu" aria-haspopup="true" aria-expanded="${!!AG.lsMenu}">${esc(lsCur)} ▾</button></div>${AG.lsMenu?`<div class="cw-menu">${lsOpts.map(o=>`<button type="button" class="${o===lsCur?"on":""}" data-agls="${esc(o)}" data-aglsi="${si}"${o===ls?' data-aglsok="1"':""}>${esc(o)}</button>`).join("")}</div>`:""}${AG.lsPick&&!lsOk?`<p class="ls-wrong">${mad?"Not this one: he was hostile, so it's Do Not Contact.":dnc?(AG.lsPick==="Do Not Contact"?"Not this one: he was frustrated, but he wasn't hostile and didn't ask us not to contact him. With no content to point to, he's Unqualified.":"Not this one: there's no content to point to, so he's Unqualified."):cne?"Not this one: he wants direction or guidance only, so it's Connected - Not Engaged.":"Not this one: a booked case evaluation is Intake Call Scheduled."}</p>`:""}<div class="ag-dim" style="margin-top:2px">${esc(lsNote)}</div></dd></div>`:P("Lead Status",esc(ls)+`<div class="ag-dim" style="margin-top:2px">${esc(lsNote)}</div>`,"status");
+  const emProp=`<div class="hs-prop${AG.fill.noem?" ok":""}">${AG.fill.noem?`<span class="tag">✓ Checked</span>`:""}<dt>Email</dt><dd>${AG.fill.noem?"--":`${esc(L.email)}<div class="cw-row" style="margin-top:6px"><button type="button" class="cw-sel pulse" data-agfill="noem">Clear the email</button></div>`}<div class="ag-dim" style="margin-top:2px">${AG.fill.noem?"Cleared: no email can go to the placeholder.":"This is the placeholder you typed on the form, not his real email."}</div></dd></div>`;
+  const msent=!!AG.fill.minormail;
+  const complete=done===items.length&&(!minor||msent);
+  const minorBox=minor?`<div class="ag-script" style="margin-top:14px"><div class="ag-sh">Send the resources from HubSpot</div><p class="ag-note" style="margin:0 0 8px">Now that the call is over, send the <b>Minor Sextortion email</b> template from ${esc(L.first)}'s contact. It carries the resources below.</p>${msent?`<div class="bk-done"><b>Sent:</b> "Minor Sextortion email" to ${esc(L.email)}, logged on the contact.</div>`:`<button type="button" class="ag-fbox ag-submit" data-agfill="minormail">Send the Minor Sextortion email</button>`}<ul class="ag-ul"><li>National Center for Missing and Exploited Children (sextortion, and Take It Down)</li><li>Thorn (help for minors dealing with sextortion)</li><li>FBI (sextortion)</li><li>Internet Crimes Against Children task force</li></ul></div>`:"";
+  const nm=L.first+" "+L.last, tSub=agFeedTime(8), tView=agFeedTime(-16);
+  const logCard=`<div class="hs-act hs-feed"><div class="hs-act-h"><span><b>Call</b> · ${esc(nm)} · Inbound · logged by RingCentral</span><span class="act-time">${esc(agFeedTime(9))}</span></div></div>`;
+  const feedTop=agFeedCard("Contact Activity",`${esc(nm)} moved to Lead. <span class="act-link">View details</span>`,tSub);
+  const feedBottom=dnc?agFeedCard("Page View",`${esc(nm)} viewed <span class="act-link">Virtual Intake Form - Minc Law ↗</span> and one other page`,tView,1)+agFeedCard("Website chat",`${esc(nm)}: Someone posted something about me online. Call me. He left his phone number and no email.`,agFeedTime(-1440))+agFeedCard("Created","This contact was created from a website chat",agFeedTime(-1440)):agFeedCard("Created",`This contact was created from Direct Traffic from <span class="act-link">www.minclaw.com/virtual-intake-form</span>`,tSub)+agFeedCard("Page View",`${esc(nm)} viewed <span class="act-link">Virtual Intake Form - Minc Law ↗</span> and one other page`,tView,1);
+  const FQ=agSubRows(L);
+  const noteCard=dnc?`<div class="hs-act hs-feed ag-notec${AG.checks[nI]?" ok":""}"><div class="hs-act-h"><span><b>Note</b>${AG.fill.pin?` · <b>Pinned</b>`:""}</span>${AG.fill.note?`<span class="act-time">${esc(agFeedTime(10))}</span>`:""}</div><div class="hs-act-n">${AG.fill.note?esc(AG_NOLINK.note[mad?"hostile":"calm"]):`<button type="button" class="ag-fbox" data-agfill="note">Click to write the note and tag Darcy Buxton</button>`}</div>${mad&&AG.fill.note&&!AG.fill.pin?`<button type="button" class="btn" style="margin-top:8px" data-agfill="pin">Pin to the top of the contact</button>`:""}</div>`:"";
+  const formCard=`<details class="hs-act hs-feed ag-fs"${AG.fsOpen?" open":""} data-agfs="1"><summary class="hs-act-h"><span><span class="ag-chev"></span> <b>Form submission</b></span><span class="act-time">${esc(tSub)}</span></summary><div class="hs-act-n">${esc(nm)} submitted <span class="act-link">Virtual Assistant Form 2026</span> on <span class="act-link">Virtual Intake Form - Minc Law</span>.</div><div class="hs-act-n" style="font-weight:700;margin-top:4px">Updated ${FQ.length} properties</div><dl class="fa ag-fa">${FQ.map(([q,a])=>`<div class="fa-row"><dt>${esc(q)}</dt><dd>${a}</dd></div>`).join("")}</dl></details>`;
+  return `<h2>Finish the call: check HubSpot</h2>
+    <div class="hs-card ag-hs ag-hsx"><div style="min-width:0"><div class="ag-hs-bar" aria-hidden="true"><span>‹ Contacts</span><span>Actions ▾</span></div><div class="ag-hs-id"><span class="ag-hs-av" aria-hidden="true">${esc(L.first[0]+L.last[0])}</span><div style="min-width:0"><div class="ag-hs-nm">${esc(L.first+" "+L.last)}</div><div class="ag-hs-em">${dnc&&AG.fill.noem?"No email":esc(L.email)}</div></div></div><div class="ag-hs-acts" aria-hidden="true">${[["Note","M4 20h4L19 9l-4-4L4 16z"],["Email","M3 6h18v12H3zM3 6l9 7 9-7"],["Call","M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"],["Task","M4 4h16v16H4zM8 12l3 3 5-6"],["Meeting","M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"],["More","M6 12h.01M12 12h.01M18 12h.01"]].map(([n,p])=>`<span><i><svg viewBox="0 0 24 24"${n==="More"?' style="stroke-width:3.2"':""}><path d="${p}"/></svg></i>${n}</span>`).join("")}</div><div class="ag-hs-body"><div class="hs-h${cls("dup")}"${att("dup")}><span>▾ About this contact</span>${AG.fill.dupok?`<small>✓ ${dnc?"Duplicate merged":"No duplicate"}</small>`:""}</div><dl class="hs-about" style="margin:0">
+     ${P("First Name",esc(L.first),"name")}${P("Last Name",esc(L.last),"name")}${P("Phone Number",esc(L.phone),"name")}${dnc?emProp:P("Email",esc(L.email),"name")}
+     ${P("Website URL(s) to be removed","--")}${P("Priority Level","--")}${P("Marketing contact status","Non-marketing contact")}
+     ${lsProp}${cne?`<div class="hs-prop${orOk?" ok":""}">${orOk?`<span class="tag">✓ Checked</span>`:""}<dt>Objection Reason</dt><dd><div class="cw-row"><button type="button" class="cw-sel${lsOk&&!orOk?" pulse":""}" data-agor="menu" aria-haspopup="true" aria-expanded="${!!AG.orMenu}">${esc(orCur)} ▾</button></div>${AG.orMenu?`<div class="cw-menu">${orOpts.map(o=>`<button type="button" class="${o===orCur?"on":""}" data-agor="${esc(o)}">${esc(o)}</button>`).join("")}</div>`:""}<div class="ag-dim" style="margin-top:2px">${orOk?"You set this by hand along with Connected - Not Engaged.":"Set this by hand when you change Lead Status to Connected - Not Engaged."}</div></dd></div>`:""}${P("Engagement Agreement Status","--")}${P("Tracking Email","--")}
+     ${k==="offl"?P("Matter Type","--"):`<div class="hs-prop ok"><span class="tag">✓ Automatic</span><dt>Matter Type</dt><dd>${esc(agMatter(L))}</dd></div>`}${P("Attorney Removal Website Identification or ...","--")}${P("Guaranteed Removal Website Identification...","--")}
+     ${["DRP Lead Status","DRP Lifecycle Stage"].map(x=>P(x,"--")).join("")}${P("Lifecycle Stage","Lead")}${P("Status of ActionStep","--")}
+     ${P("How Did You Hear About Us?",typeof HEARD!=="undefined"&&L.heard!=null&&HEARD[L.heard]?esc(HEARD[L.heard]):"--")}
+     ${["Original Source","Original Source Drill-Down 1","Latest Traffic Source","Latest Traffic Source Drill-Down 1","Call Service Referral Source","First Status Change Time","Time To First Contact","Time to Connection Bucket"].map(x=>P(x,"--")).join("")}${P("Matter Revenue Potential","0")}${P("Priority Score","--")}
+     ${P("Priority Tier",`<span class="tchip" style="background:${CHIP[minor?"Unqualified":TIERS[L.tier].v]}">${esc(minor?"Unqualified":r)}</span>`,"tier")}${P("Contact owner",minor||k==="offl"||agUfr(L)?"--":"McKenzie Price")}
+     ${["First Touch Source","Last Touch Source","Source Campaign"].map(x=>P(x,"--")).join("")}${P("Last Touch Method","Call")}
+     ${booked?P("Upcoming meeting",`Free Phone Case Evaluation - ${esc(L.first+" "+L.last)} · ${esc(d[0])}, ${esc(d[1])}`,"meet"):""}</dl></div></div><div class="ag-hsx-main"><div class="hs-tabs"><span>Catch-up</span><span>Overview</span><span class="on">Activities</span><span>Intelligence</span><span>Intake</span></div><div class="act-sub" aria-hidden="true"><span class="on">All activities</span><span>Notes</span><span>Emails</span><span>Calls</span><span>Tasks</span><span>Meetings</span></div><div class="act-tools" aria-hidden="true"><span class="act-search">Search activities</span><span class="act-f">Activity (25/43) ▾</span><span class="act-f">Activity date ▾</span><span class="act-f">Activity assigned to ▾</span><span class="act-f">HubSpot team ▾</span><span style="margin-left:auto" class="act-f">Collapse all ▾</span></div><div class="act-month">${esc(new Date().toLocaleString("en-US",{month:"long",year:"numeric"}))}</div>${noteCard}${logCard}${feedTop}${formCard}${feedBottom}</div></div>
+    <div style="margin-top:18px"><div class="ag-sh">HubSpot checklist (${done} of ${items.length})</div><ul class="check">${items.map((x,i)=>`<li><label><input type="checkbox" data-agck="${i}" ${AG.checks[i]?"checked":""}${pick&&x[1]==="status"?" data-agtask=\"status\"":x[1]==="note"||x[1]==="noem"?` data-agtask="${x[1]}"`:x[1]==="matter"?" disabled title=\"HubSpot sets this automatically\"":""}><span>${esc(x[0])}</span></label></li>`).join("")}</ul>
+
+     ${minorBox}<details class="ag-tips"><summary>When to tell the Intake Manager right away</summary><ul><li>A caller is in crisis, or mentions self-harm or a threat to their safety</li><li>A caller is abusive or threatening</li><li>A caller is a former client, an opposing party, a journalist, or says they're from a court</li><li>You're not sure whether we can help</li><li>A High lead couldn't be transferred or booked the same day</li></ul></details></div>
+   ${complete?agFinPanel(L):""}`;
+}
+
+const AG_KEYS=["agdup","agkeep","agmg","agfill","agopt","agbk","agtr","agrc","agans","aghs","agck","agls","agor","aglead","agagain","agnext","agpage","agxrow","agxwho","agnopay"];
+let agLastPage=0, agStarted=false;
+function agFocusKey(){const a=document.activeElement,c=$("#agCard");if(!a||!c||!c.contains(a))return null;const k=AG_KEYS.find(x=>a.dataset&&a.dataset[x]!=null);const all=[...c.querySelectorAll("button,input,[tabindex]")];return {k,v:k?a.dataset[k]:null,i:all.indexOf(a)};}
+function agRefocus(f){const c=$("#agCard");if(AG.page!==agLastPage){agLastPage=AG.page;if(f){const h=c.querySelector("h2");if(h){h.tabIndex=-1;h.focus({preventScroll:true});}}return;}if(!f)return;
+  let el=f.k?[...c.querySelectorAll(`[data-${f.k}]`)].find(x=>x.dataset[f.k]===f.v&&!x.disabled):null;
+  if(!el){const all=[...c.querySelectorAll("button,input,[tabindex]")].filter(x=>!x.disabled);el=all.find((x,i)=>i>=f.i)||all[all.length-1];}
+  if(el)el.focus({preventScroll:true});}
+
+const AG_BLOCKS=".fq,.ag-q,.ag-script,.hs-prop,.hs-act,.ag-opts,.bk-page,.ag-hsl,.hs-card,.ag-rate,.pscr,.ag-leads,.check,.ag-rc";
+let agScrollAnchor=null;
+function agMarkAnchor(t){const c=$("#agCard");if(!c||!t||!c.contains(t)){agScrollAnchor=null;return;}const el=t.closest(AG_BLOCKS)||t;const all=[...c.querySelectorAll(AG_BLOCKS)];agScrollAnchor={i:all.indexOf(el),top:el.getBoundingClientRect().top,page:AG.page};}
+function agRescroll(){const a=agScrollAnchor;agScrollAnchor=null;if(!a||a.page!==AG.page||a.i<0)return;const all=[...$("#agCard").querySelectorAll(AG_BLOCKS)];const el=all[a.i];if(!el)return;const d=el.getBoundingClientRect().top-a.top;if(Math.abs(d)>1)window.scrollBy(0,d);}
+function agRender(){
+  const agF=agFocusKey();
+  const P=agPages(), last=AG.page===P.length-1, pg=P[AG.page][0], isForm=/^f\d$/.test(pg);
+  AG.need=[];AG.noNext=false;AG.fin=false;
+  let h=agBody();
+  const ready=AG.lead!==null&&AG.need.every(k=>AG.fill[k]);
+  AG.done[AG.page]=ready;
+  
+  const shown=P.findIndex((x,i)=>i>AG.page&&!P.slice(0,i+1).every((y,j)=>AG.done[j]));
+  $("#agTrail").innerHTML=P.slice(0,shown<0?P.length:shown).map((x,i)=>`<li${i===AG.page?` class="cur"`:""}><button data-agpage="${i}"${i===AG.page?` aria-current="step"`:""}>${esc(x[1])}</button></li>`).join("");
+  const showNext=!AG.noNext&&(!isForm||(pg==="f4"&&AG.fill.submit));
+  if(showNext&&!AG.fin) h+=`<div class="next"><div class="next-h">${last?"End of this call":"Next"}</div>${last?`<button class="btn" data-agpage="0">Start another call</button>`:`<button class="choice primary" data-agpage="${AG.page+1}" ${ready?"":"disabled"}><span><b>${esc(P[AG.page+1][1])}</b>${ready?"":`<small>${AG.lead===null?"Pick a caller first":"Finish this page first"}</small>`}</span><span class="arr">→</span></button>`}</div>`;
+  const AG_SCR=".hs-about,.ag-hsl-w,.ea-wrap,.dl-b,.hs-card";
+  const saved=[...$("#agCard").querySelectorAll(AG_SCR)].map(e=>[e.scrollTop,e.scrollLeft]);
+  $("#agCard").innerHTML=h;
+  [...$("#agCard").querySelectorAll(AG_SCR)].forEach((e,i)=>{if(saved[i]){e.scrollTop=saved[i][0];e.scrollLeft=saved[i][1];}});
+  $("#agBack").disabled=AG.page===0;
+  agRefocus(agF);
+  agRescroll();
+  const fin=$("#agCard .ag-done");if(fin&&!agWasFin&&agStarted)fin.scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+  agWasFin=!!fin;agStarted=true;
+  agSave();
+}
+
+const AG_STORE="agCall.v17";
+const agState=()=>({AG,P:[...AG_PRACTICED]});
+function agSave(){try{sessionStorage.setItem(AG_STORE,JSON.stringify(agState()));}catch(e){}}
+function agLoad(d){let s=d&&d.AG?d:null;if(!s){try{s=JSON.parse(sessionStorage.getItem(AG_STORE)||"null");}catch(e){s=null;}}
+  if(s&&s.AG&&AG_LEADS[s.AG.lead]){AG=Object.assign({lead:0,page:0,fill:{},sel:{},tr:"",obj:"",bk:{},checks:{},done:{},need:[],call:0,ans:"",bkd:null,xrow:"",xwho:""},s.AG);if(AG.fill.newmatter){delete AG.fill.newmatter;AG.fill.xrow=true;AG.xrow="new";}if(AG_LEADS[AG.lead].key==="acr"&&(AG.tr==="book"||AG.tr==="msg")){const pr=[...AG_PRACTICED];agReset(AG.lead);pr.forEach(x=>AG_PRACTICED.add(x));}if(AG_LEADS[AG.lead].noEmail&&AG.dupv==="no"){delete AG.dupv;delete AG.fill.dupok;AG.checks={};delete AG.lsPick;const dp=agPages().findIndex(x=>x[0]==="dup");delete AG.done[dp];delete AG.done[dp+1];AG.page=Math.min(AG.page,dp);}(s.P||[]).forEach(x=>AG_PRACTICED.add(x));agLastPage=AG.page;}}
+function agReset(i){AG={t0:Date.now(),lead:i,page:0,fill:{},sel:{},tr:"",obj:"",bk:{},checks:{},done:{},need:[],call:0,ans:"",bkd:null,xrow:"",xwho:""};}
+document.addEventListener("DOMContentLoaded",()=>{
+  const sec=document.createElement("section");sec.id="view-agent";sec.className="walk";
+  sec.innerHTML=`<aside class="rail"><h2>This call</h2><ol class="trail" id="agTrail"></ol><div class="rail-actions"><button class="btn" id="agBack">← Back</button><button class="btn" id="agRestart">Start over</button></div><div class="ag-undo" id="agUndo" role="status"></div></aside><article class="card" id="agCard" aria-live="polite"></article>`;
+  document.querySelector(".wrap").appendChild(sec);
+  $("#agBack").onclick=()=>{if(AG.page>0){AG.page--;agRender();}};
+  let undoT=0;
+  $("#agRestart").onclick=()=>{const prev=JSON.stringify(AG);agReset(AG.lead||0);agRender();const u=$("#agUndo");u.innerHTML=`<span>Call cleared</span> <button type="button" class="btn" id="agUndoBtn">Undo</button>`;$("#agUndoBtn").onclick=()=>{AG=JSON.parse(prev);u.innerHTML="";agRender();};clearTimeout(undoT);undoT=setTimeout(()=>{u.innerHTML="";},10000);};
+  sec.addEventListener("click",e=>agMarkAnchor(e.target),true);
+  sec.addEventListener("change",e=>agMarkAnchor(e.target),true);
+  sec.addEventListener("toggle",e=>{if(e.target.matches&&e.target.matches("[data-agfs]"))AG.fsOpen=e.target.open;},true);
+  sec.addEventListener("click",e=>{
+    const l=e.target.closest("[data-aglead]");if(l){agReset(+l.dataset.aglead);agRender();return;}
+    const w=e.target.closest("[data-agwait]");if(w){AG.wait=+w.dataset.agwait;AG.fill.submit=true;agRender();return;}
+    const f=e.target.closest("[data-agfill]");if(f&&!f.disabled){AG.fill[f.dataset.agfill]=true;agRender();return;}
+    const o=e.target.closest("[data-agopt]");if(o){const [key,i,t]=o.dataset.agopt.split("|");const cur=AG.sel[key]||[];AG.sel[key]=t==="r"?[+i]:cur.includes(+i)?cur.filter(x=>x!==+i):cur.concat([+i]);agRender();return;}
+    const b=e.target.closest("[data-agbk]");if(b){const [w,x]=b.dataset.agbk.split("|"),B=AG.bk;if(!x)B[w]=true;else{const d=AG.bkd||BOOKED[agL().key]||BOOKED.medium,good=x===(w==="day"?d[0].match(/ (\d+),/)[1]:d[1].split(" - ")[0]);if(good){B[w]=true;delete B[w==="day"?"wd":"wt"];}else{delete B[w];if(w==="day"){B.wd=+x;delete B.time;delete B.wt;}else B.wt=x;}}agRender();return;}
+    const agRouteReset=()=>{AG.call=0;AG.ans="";delete AG.fill.xfer;delete AG.fill.book;delete AG.fill.sent;["hang","slack","note","pin","noem"].forEach(x=>delete AG.fill[x]);[0,1,2,3,4].forEach(i=>delete AG.fill["msg"+i]);AG.bk={};AG.bkd=null;AG.checks={};delete AG.lsPick;AG.lsMenu=false;delete AG.orPick;AG.orMenu=false;delete AG.done[agPages().length-1];};
+    const xr=e.target.closest("[data-agxrow]");if(xr){const L=agL();AG.xrow=xr.dataset.agxrow;if(AG.xrow===agRow(L))AG.fill.xrow=true;else delete AG.fill.xrow;agRender();return;}
+    const xw=e.target.closest("[data-agxwho]");if(xw){const L=agL();AG.xwho=xw.dataset.agxwho;if(AG.xwho===L.ok)AG.fill.xwho=true;else delete AG.fill.xwho;agRender();return;}
+    const mn=e.target.closest("[data-agminor]");if(mn){const v=mn.dataset.agminor==="1";if(v!==!!AG.minor){AG.minor=v;Object.keys(AG.fill).forEach(k=>{if(/^p[1-4]f|^submit$|^minormail$|^dq|^dupok$/.test(k))delete AG.fill[k];});Object.keys(AG.sel).forEach(k=>{if(/^p[1-4]f/.test(k))delete AG.sel[k];});AG.done={0:true,1:true};agRouteReset();AG.tr="";AG.obj="";}agRender();return;}
+    const setPay=v=>{agRouteReset();AG.nopay=v;AG.tr="";AG.obj="";delete AG.dupv;[AG.fill,AG.sel].forEach(o=>Object.keys(o).forEach(k=>{if(/^p4f|^submit$|^dq|^dupok$/.test(k))delete o[k];}));AG.done={0:true,1:true,2:true,3:true,4:true};};
+    const np=e.target.closest("[data-agnopay]");if(np){const v=np.dataset.agnopay==="1";if(v!==!!AG.nopay)setPay(v);agRender();return;}
+    const t=e.target.closest("[data-agtr]");if(t){agRouteReset();AG.tr=t.dataset.agtr;agRender();return;}
+    const rc=e.target.closest("[data-agrc]");if(rc){AG.call=1;agRender();return;}
+    const an=e.target.closest("[data-agans]");if(an){const tr=AG.tr;agRouteReset();AG.tr=tr;AG.call=1;AG.ans=an.dataset.agans;agRender();return;}
+    const ag=e.target.closest("[data-agagain]");if(ag){agRouteReset();AG.tr="";AG.obj="";const toNo=ag.dataset.agagain==="nopay";if(toNo||AG.nopay){setPay(toNo);AG.page=agPages().findIndex(x=>x[0]==="f4");agRender();window.scrollTo({top:0});return;}const toMinor=ag.dataset.agagain==="minor";if(AG.minor||toMinor){AG.minor=toMinor;Object.keys(AG.fill).forEach(k=>{if(/^p[1-4]f|^submit$|^minormail$|^dq|^dupok$/.test(k))delete AG.fill[k];});Object.keys(AG.sel).forEach(k=>{if(/^p[1-4]f/.test(k))delete AG.sel[k];});AG.done={0:true,1:true};AG.page=agPages().findIndex(x=>x[0]==="f1");agRender();window.scrollTo({top:0});return;}AG.page=agPages().findIndex(x=>x[0]==="route");agRender();window.scrollTo({top:0});return;}
+    const nc=e.target.closest("[data-agnext]");if(nc){agReset(+nc.dataset.agnext);agRender();window.scrollTo({top:0});return;}
+    const du=e.target.closest("[data-agdup]");if(du){AG.dupv=du.dataset.agdup;if(AG.dupv==="no")AG.fill.dupok=true;else delete AG.fill.dupok;agMgClear();agRender();return;}
+    const kb=e.target.closest("[data-agkeep]");if(kb){AG.fill.dkeep=kb.dataset.agkeep;agMgClear();agRender();return;}
+    const mg=e.target.closest("[data-agmg]");if(mg&&!mg.disabled){const [k,v]=mg.dataset.agmg.split("|");if(k==="scr"&&!v)agMgClear();else if(v)AG.fill["mg"+k]=v;else delete AG.fill["mg"+k];agRender();if(k==="scr"&&v){const sc=$("#agCard .ag-mscr");if(sc)sc.scrollIntoView({block:"nearest"});}return;}
+    const orb=e.target.closest("[data-agor]");if(orb){const v=orb.dataset.agor;if(v==="menu")AG.orMenu=!AG.orMenu;else{AG.orPick=v;AG.orMenu=false;}agRender();return;}
+    const lsb=e.target.closest("[data-agls]");if(lsb){const v=lsb.dataset.agls;if(v==="menu")AG.lsMenu=!AG.lsMenu;else{AG.lsPick=v;AG.lsMenu=false;AG.checks[lsb.dataset.aglsi]=lsb.dataset.aglsok==="1";}agRender();return;}
+    const hs=e.target.closest("[data-aghs]");if(hs){const i=hs.dataset.aghs;AG.checks[i]=!AG.checks[i];agRender();return;}
+    const ob=e.target.closest("[data-agobj]");if(ob){agRouteReset();AG.obj=ob.dataset.agobj;agRender();return;}
+    const p=e.target.closest("[data-agpage]");if(p&&!p.disabled){AG.page=+p.dataset.agpage;if(AG.page===0&&AG.lead!==null&&AG.done[agPages().length-1])agReset(AG.lead);agRender();window.scrollTo({top:0});return;}
+  });
+  sec.addEventListener("keydown",e=>{const hs=e.target.closest("[data-aghs]");if(hs&&(e.key==="Enter"||e.key===" ")){e.preventDefault();const i=hs.dataset.aghs;AG.checks[i]=!AG.checks[i];agRender();const n=$(`#agCard [data-aghs="${i}"]`);if(n)n.focus();}});
+  sec.addEventListener("change",e=>{const c=e.target.closest("[data-agck]");if(c){const t=c.dataset.agtask,on=c.checked;
+    if(t==="note"){if(on){AG.fill.note=true;if(AG.tr==="hostile")AG.fill.pin=true;}else{delete AG.fill.note;delete AG.fill.pin;}}
+    else if(t==="noem"){if(on)AG.fill.noem=true;else delete AG.fill.noem;}
+    else if(t==="status"){if(on){if(AG.obj==="info"&&AG.lsPick==="Connected - Not Engaged")AG.orMenu=true;else AG.lsMenu=true;}else{delete AG.lsPick;delete AG.orPick;AG.lsMenu=AG.orMenu=false;AG.checks[c.dataset.agck]=false;}}
+    else AG.checks[c.dataset.agck]=on;
+    agRender();
+    if(t==="status"&&on){const m=$("#agCard .cw-menu");if(m)m.scrollIntoView({block:"center"});}}});
+  const start=d=>{agLoad(d);agRender();};
+  window.claude?.hot?.snapshot?.(agState);
+  if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
+});
+
+</script>
+
+</body></html>
